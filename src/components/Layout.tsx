@@ -23,7 +23,7 @@ export function Header() {
         <span className="brand-mark"><HeartHandshake size={23} strokeWidth={2.2} /></span>
         <span className="brand-name">mitwirklich<span>zeigen</span></span>
       </Link>
-      <nav className={\`desktop-nav \${mobileOpen ? "nav-open" : ""}\`}>
+      <nav className={`desktop-nav ${mobileOpen ? "nav-open" : ""}`}>
         <NavLink to="/angebote" onClick={() => setMobileOpen(false)}><Search size={16} /> Angebote entdecken</NavLink>
         <NavLink to="/anbieten" onClick={() => setMobileOpen(false)}><Plus size={16} /> Ehrenamt anbieten</NavLink>
         <NavLink to="/so-funktionierts" onClick={() => setMobileOpen(false)}>So funktioniert's</NavLink>
