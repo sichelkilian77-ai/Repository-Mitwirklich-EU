@@ -227,7 +227,12 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
     }
-    const deletedId = data.profile.id;
+    const currentProfile = data.profile;
+    if (!currentProfile) {
+      localStorage.removeItem(USER_KEY);
+      return;
+    }
+    const deletedId = currentProfile.id;
     setData((current) => ({
       ...current,
       profile: null,
