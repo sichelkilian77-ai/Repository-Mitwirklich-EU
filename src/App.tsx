@@ -180,7 +180,7 @@ function DiscoverPage() {
       <button className="btn btn-primary" type="submit">Suchen <ArrowRight size={16} /></button>
     </form>
     <div className="discover-layout">
-      <aside className={\`filter-sidebar \${filtersOpen ? "filters-visible" : ""}\`}>
+      <aside className={`filter-sidebar ${filtersOpen ? "filters-visible" : ""}`}>
         <div className="filter-heading"><strong><SlidersHorizontal size={17} /> Filter</strong><button className="text-link" onClick={() => { setCategory(""); setCity(""); setEffort(""); setQ(""); }}>Zurücksetzen</button><button className="icon-btn filter-close" onClick={() => setFiltersOpen(false)}><X /></button></div>
         <div className="filter-group"><strong>Kategorie</strong><div className="filter-options">{CATEGORIES.map((item) => <label key={item}><input type="radio" name="category" checked={category === item} onChange={() => setCategory(category === item ? "" : item)} />{item}</label>)}</div></div>
         <div className="filter-group"><strong>Zeitaufwand</strong><div className="filter-options">{[{value:"under2",label:"Bis 2 Stunden"},{value:"2to4",label:"2–4 Stunden"},{value:"over4",label:"Mehr als 4 Stunden"}].map((item) => <label key={item.value}><input type="radio" name="effort" checked={effort === item.value} onChange={() => setEffort(effort === item.value ? "" : item.value)} />{item.label}</label>)}</div></div>
