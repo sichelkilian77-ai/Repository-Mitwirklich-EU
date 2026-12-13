@@ -487,7 +487,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const setLanguage = (next: Language) => {
     try { localStorage.setItem(LANGUAGE_KEY, next); } catch { /* language still changes for this session */ }
     setLanguageState(next);
-  };
+    "Details ansehen": ["View details", "Voir les détails", "Visualizza dettagli", "Ver detalles"],
+  "Demo": ["Demo", "Démo", "Demo", "Demo"]
+};
   useEffect(() => { document.documentElement.lang = language; }, [language]);
   const value = useMemo(() => ({ language, setLanguage, names: languageNames }), [language]);
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
@@ -506,4 +508,13 @@ export function t(key: string) {
     if (saved === "en" || saved === "fr" || saved === "it" || saved === "es") language = saved;
   } catch { /* use German */ }
   return index[language][key] || key;
+}
+
+export function currentLocale() {
+  let language: Language = "de";
+  try {
+    const saved = localStorage.getItem(LANGUAGE_KEY);
+    if (saved === "en" || saved === "fr" || saved === "it" || saved === "es") language = saved;
+  } catch { /* use German */ }
+  return ({ de: "de-DE", en: "en-GB", fr: "fr-FR", it: "it-IT", es: "es-ES" } as const)[language];
 }
