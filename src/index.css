@@ -336,3 +336,154 @@ h1 em, h2 em { font-style: normal; color: var(--green); }
   .profile-menu-trigger { gap: 5px; padding-right: 7px; }
   .profile-menu-name { display: none; }
 }
+
+
+/* Application messaging and reliability reviews */
+.application-chat-wrap,
+.review-composer,
+.review-existing {
+  margin-top: 12px;
+}
+.application-chat {
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fbfdfd;
+}
+.application-chat-messages {
+  display: grid;
+  gap: 9px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding-bottom: 10px;
+}
+.application-chat-message {
+  max-width: 90%;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px 10px 10px 2px;
+  background: white;
+}
+.application-chat-message.mine {
+  margin-left: auto;
+  border-color: #cce9df;
+  border-radius: 10px 10px 2px 10px;
+  background: #effaf6;
+}
+.application-chat-message > div,
+.review-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.application-chat-message strong,
+.review-card strong {
+  color: var(--navy);
+  font-size: 12px;
+}
+.application-chat-message small,
+.review-card small {
+  color: var(--muted);
+  font-size: 10px;
+}
+.application-chat-message p {
+  margin: 5px 0 0;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.application-chat-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.application-chat-form textarea,
+.review-composer textarea,
+.review-composer select {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px 10px;
+  color: var(--navy);
+  background: white;
+  font: inherit;
+  font-size: 12px;
+}
+.application-chat-form textarea {
+  flex: 1;
+  resize: vertical;
+}
+.review-composer {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #fbfdfd;
+}
+.review-composer > strong {
+  display: block;
+  color: var(--navy);
+  font-size: 12px;
+  margin-bottom: 9px;
+}
+.review-composer-fields {
+  display: grid;
+  gap: 9px;
+}
+.review-composer-fields label {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.review-existing {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 11px;
+}
+.review-stars {
+  color: #c58a27;
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+.review-card {
+  margin: 10px 0;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+}
+.review-card > p {
+  margin: 8px 0 0;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.review-summary {
+  color: var(--muted);
+  font-size: 13px;
+}
+.review-summary strong {
+  color: var(--navy);
+  font-size: 20px;
+}
+.listing-reviews {
+  margin-top: 20px;
+}
+.review-feed {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+}
+@media (max-width: 600px) {
+  .application-chat-form { align-items: stretch; flex-direction: column; }
+  .application-chat-form .btn { align-self: flex-end; }
+  .review-card-head { align-items: flex-start; }
+}
