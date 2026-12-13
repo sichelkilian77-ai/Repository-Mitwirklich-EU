@@ -12,6 +12,7 @@ type PlatformContextValue = PlatformState & {
   updateProfile: (input: Partial<UserProfile>) => Promise<void>;
   createListing: (input: Omit<Listing, "id" | "createdAt" | "views" | "providerId" | "providerName" | "status" | "demo">) => Promise<void>;
   updateListing: (id: string, changes: Partial<Listing>) => Promise<void>;
+  removeListing: (id: string) => Promise<void>;
   applyToListing: (listingId: string, message: string) => Promise<void>;
   setApplicationStatus: (id: string, status: ApplicationStatus) => Promise<void>;
   submitHours: (applicationId: string, hours: number, period: string, note: string) => Promise<void>;
@@ -136,7 +137,7 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
   const loadRemote = useCallback(async (profile: UserProfile) => {
     if (!supabase) return;
     const [listings, applications, hours, reports] = await Promise.all([
-      supabase.from("listings").select("*, profiles!listings_provider_id_fkey(provider_name, first_name, last_name)").order("created_at", { ascending: false }),
+      supabase.from("listings").select("*").order("created_at", { ascending: false }),
       supabase.from("applications").select("*, profiles!applications_applicant_id_fkey(first_name,last_name)"),
       supabase.from("submitted_hours").select("*, profiles!submitted_hours_volunteer_id_fkey(first_name,last_name)").order("created_at", { ascending: false }),
       supabase.from("reports").select("*")
@@ -146,7 +147,7 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
     if (hours.error) throw hours.error;
     if (reports.error) throw reports.error;
     const remoteListings = (listings.data ?? []).map((row: any) => listingFromRow({
-      ...row, provider_name: row.provider_name || row.profiles?.provider_name || [row.profiles?.first_name, row.profiles?.last_name].filter(Boolean).join(" ") || "Anbieter"
+      ...row, provider_name: row.provider_name || "Anbieter"
     }));
     const remoteApps = (applications.data ?? []).map((row: any) => applicationFromRow({
       ...row, applicant_name: row.applicant_name || [row.profiles?.first_name, row.profiles?.last_name].filter(Boolean).join(" ") || "Engagierte Person"
@@ -229,21 +230,8 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
     }
-    const currentProfile = data.profile;
-    if (!currentProfile) {
-      localStorage.removeItem(USER_KEY);
-      return;
-    }
-    const deletedId = currentProfile.id;
-    setData((current) => ({
-      ...current,
-      profile: null,
-      listings: current.listings.filter((item) => item.providerId !== deletedId),
-      applications: current.applications.filter((item) => item.applicantId !== deletedId && item.providerId !== deletedId),
-      hoursRequests: current.hoursRequests.filter((item) => item.userId !== deletedId && item.providerId !== deletedId),
-      reports: current.reports.filter((item) => item.reporterId !== deletedId)
-    }));
-    localStorage.setItem(DEMO_USERS_KEY, JSON.stringify(getDemoProfiles().filter((item) => item.id !== deletedId)));
+    // Signing out must never delete shared demo records or the demo account itself.
+    setData((current) => ({ ...current, profile: null }));
     localStorage.removeItem(USER_KEY);
   }, []);
 
@@ -292,6 +280,11 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
     }
     setData((current) => ({ ...current, listings: current.listings.map((item) => item.id === listingId ? { ...item, ...changes } : item) }));
   }, [data.listings, data.profile]);
+
+  const removeListing = useCallback(async (listingId: string) => {
+    // Soft-delete so applications and verified-hour history remain intact.
+    await updateListing(listingId, { status: "removed" });
+  }, [updateListing]);
 
   const applyToListing = useCallback(async (listingId: string, message: string) => {
     const user = data.profile;
@@ -376,9 +369,9 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<PlatformContextValue>(() => ({
     ...data, loading, mode: isSupabaseConfigured ? "supabase" : "demo",
-    signIn, signUp, signOut, updateProfile, createListing, updateListing, applyToListing,
+    signIn, signUp, signOut, updateProfile, createListing, updateListing, removeListing, applyToListing,
     setApplicationStatus, submitHours, decideHours, reportListing, deleteAccount
-  }), [data, loading, signIn, signUp, signOut, updateProfile, createListing, updateListing, applyToListing, setApplicationStatus, submitHours, decideHours, reportListing, deleteAccount]);
+  }), [data, loading, signIn, signUp, signOut, updateProfile, createListing, updateListing, removeListing, applyToListing, setApplicationStatus, submitHours, decideHours, reportListing, deleteAccount]);
 
   return <PlatformContext.Provider value={value}>{children}</PlatformContext.Provider>;
 }
