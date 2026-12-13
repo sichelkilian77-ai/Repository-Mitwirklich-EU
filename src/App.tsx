@@ -17,6 +17,7 @@ import { CATEGORIES, type Category, type Listing, type MatchResult, type Role } 
 import { rankListings, matchExplanation } from "./lib/matching";
 import { jsPDF } from "jspdf";
 import { supabase } from "./lib/supabase";
+import { LanguageProvider, useLanguage, t } from "./i18n";
 
 const categoryIcons = [Dumbbell, HandHeart, Leaf, GraduationCap, Music2, PawPrint, Stethoscope, Handshake, Sparkles];
 const categoryColors = ["blue", "rose", "green", "violet", "orange", "amber", "cyan", "teal", "slate"];
@@ -32,15 +33,16 @@ function Guard({ children, roles }: { children: React.ReactNode; roles?: Role[] 
 }
 
 function AppFrame() {
+  useLanguage();
   return <Routes>
     <Route path="/" element={<HomePage />} />
     <Route path="/angebote" element={<DiscoverPage />} />
     <Route path="/angebot/:id" element={<DetailPage />} />
-    <Route path="/anbieten" element={<Guard roles={["provider", "admin"]}><CreateListingPage /></Guard>} />
+    <Route path="/anbieten" element={<Guard><CreateListingPage /></Guard>} />
     <Route path="/login" element={<AuthPage mode="login" />} />
     <Route path="/registrieren" element={<AuthPage mode="register" />} />
     <Route path="/dashboard" element={<Guard><DashboardPage /></Guard>} />
-    <Route path="/anbieter" element={<Guard roles={["provider", "admin"]}><ProviderPage /></Guard>} />
+    <Route path="/anbieter" element={<Guard><ProviderPage /></Guard>} />
     <Route path="/profil" element={<Guard><ProfilePage /></Guard>} />
     <Route path="/bewerbungen" element={<Guard><ApplicationsPage /></Guard>} />
     <Route path="/punkte" element={<Guard><PointsPage /></Guard>} />
@@ -86,28 +88,28 @@ function HomePage() {
       <div className="hero-orb hero-orb-one" /><div className="hero-orb hero-orb-two" />
       <div className="container hero-grid">
         <div className="hero-copy">
-          <div className="hero-kicker"><span className="kicker-icon"><HeartHandshake size={16} /></span> Gemeinsam mehr bewegen</div>
-          <h1>Zeig, was du<br /><em>bewegen</em> kannst.</h1>
+          <div className="hero-kicker"><span className="kicker-icon"><HeartHandshake size={16} /></span> {t("Gemeinsam mehr bewegen")}</div>
+          <h1>{t("Zeig, was du")}<br /><em>{t("bewegen")}</em> {t("kannst.")}</h1>
           <p>Finde ehrenamtliche Möglichkeiten, die zu deinen Interessen passen. Engagiere dich, sammle Erfahrungen und mach deinen Einsatz sichtbar.</p>
           <form className="hero-search" onSubmit={search}>
-            <label className="search-field"><Search size={20} /><span><small>Was möchtest du tun?</small><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="z. B. Fußball, Nachhilfe ..." /></span></label>
+            <label className="search-field"><Search size={20} /><span><small>{t("Was möchtest du tun?")}</small><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="z. B. Fußball, Nachhilfe ..." /></span></label>
             <span className="search-divider" />
-            <label className="search-field location-field"><MapPin size={20} /><span><small>Wo suchst du?</small><input value={city} onChange={(e) => setCity(e.target.value)} placeholder="Stadt oder PLZ" /></span></label>
-            <button className="btn btn-primary search-submit" type="submit">Ehrenamt finden <ArrowRight size={17} /></button>
+            <label className="search-field location-field"><MapPin size={20} /><span><small>{t("Wo suchst du?")}</small><input value={city} onChange={(e) => setCity(e.target.value)} placeholder="Stadt oder PLZ" /></span></label>
+            <button className="btn btn-primary search-submit" type="submit">{t("Ehrenamt finden")} <ArrowRight size={17} /></button>
           </form>
-          <div className="hero-underlinks"><span><CheckCircle2 size={16} /> Kostenlos & unverbindlich</span><span><CheckCircle2 size={16} /> Engagement sichtbar machen</span></div>
-          <div className="hero-mobile-cta"><Link className="btn btn-primary" to="/angebote">Jetzt engagieren <ArrowRight size={17} /></Link><Link className="btn btn-outline" to="/anbieten">Ehrenamt anbieten</Link></div>
+          <div className="hero-underlinks"><span><CheckCircle2 size={16} /> {t("Kostenlos & unverbindlich")}</span><span><CheckCircle2 size={16} /> Engagement sichtbar machen</span></div>
+          <div className="hero-mobile-cta"><Link className="btn btn-primary" to="/angebote">{t("Jetzt engagieren")} <ArrowRight size={17} /></Link><Link className="btn btn-outline" to="/anbieten">{t("Ehrenamt anbieten")}</Link></div>
         </div>
         <div className="hero-visual">
           <div className="hero-image-frame"><img src="https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1300&q=90" alt="Freiwillige engagieren sich gemeinsam" /></div>
-          <div className="floating-note note-top"><span className="note-icon"><Sprout size={19} /></span><span><strong>Dein Einsatz zählt.</strong><small>Jede Stunde macht einen Unterschied.</small></span></div>
-          <div className="floating-note note-bottom"><div className="mini-avatars"><i>J</i><i>M</i><i>A</i></div><span><strong>Gemeinsam mehr erreichen</strong><small>Finde dein Team vor Ort.</small></span></div>
+          <div className="floating-note note-top"><span className="note-icon"><Sprout size={19} /></span><span><strong>{t("Dein Einsatz zählt.")}</strong><small>{t("Jede Stunde macht einen Unterschied.")}</small></span></div>
+          <div className="floating-note note-bottom"><div className="mini-avatars"><i>J</i><i>M</i><i>A</i></div><span><strong>{t("Gemeinsam mehr erreichen")}</strong><small>{t("Finde dein Team vor Ort.")}</small></span></div>
           <div className="hero-stat"><strong>100 %</strong><span>Herz fürs Ehrenamt</span></div>
         </div>
       </div>
     </section>
 
-    <section className="trust-strip"><div className="container trust-inner"><span><ShieldCheck size={18} /> Sicher & transparent</span><span><Heart size={18} /> Für alle, die etwas bewegen wollen</span><span><Award size={18} /> Einsatz dokumentieren</span></div></section>
+    <section className="trust-strip"><div className="container trust-inner"><span><ShieldCheck size={18} /> Sicher & transparent</span><span><Heart size={18} /> {t("Für alle, die etwas bewegen wollen")}</span><span><Award size={18} /> {t("Einsatz dokumentieren")}</span></div></section>
 
     <section className="section category-section"><div className="container">
       <SectionHeading eyebrow="Finde deinen Bereich" title="Was liegt dir am Herzen?" description="Ob mit Menschen, Tieren oder in der Natur – finde eine Aufgabe, die zu dir passt." />
@@ -120,13 +122,13 @@ function HomePage() {
     </div></section>
 
     <section className="section featured-section"><div className="container">
-      <SectionHeading eyebrow={profile ? "Für dich ausgewählt" : "Aktuell & gefragt"} title={profile ? "Das könnte zu dir passen" : "Entdecke Möglichkeiten in deiner Nähe"} description={profile ? "Anhand deiner Interessen und Fähigkeiten sortiert." : "Ein kleiner Einblick in die vielen Wege, sich einzubringen."} action={<Link to="/angebote" className="text-link">Alle Angebote <ArrowRight size={16} /></Link>} />
+      <SectionHeading eyebrow={profile ? "Für dich ausgewählt" : "Aktuell & gefragt"} title={profile ? "Das könnte zu dir passen" : "Entdecke Möglichkeiten in deiner Nähe"} description={profile ? "Anhand deiner Interessen und Fähigkeiten sortiert." : "Ein kleiner Einblick in die vielen Wege, sich einzubringen."} action={<Link to="/angebote" className="text-link">{t("Alle Angebote")} <ArrowRight size={16} /></Link>} />
       <div className="listing-grid">{suggestions.map((result) => <ListingCard key={result.listing.id} listing={result.listing} matchScore={profile ? result.score : undefined} />)}</div>
-      <div className="center-action"><Link to="/angebote" className="btn btn-outline">Alle Angebote entdecken <ArrowRight size={17} /></Link></div>
+      <div className="center-action"><Link to="/angebote" className="btn btn-outline">{t("Alle Angebote entdecken")} <ArrowRight size={17} /></Link></div>
     </div></section>
 
     <section className="section how-section"><div className="container"><div className="how-panel">
-      <div className="how-intro"><span className="eyebrow green-eyebrow">Einfach loslegen</span><h2>Engagement, das<br /><em>sichtbar</em> wird.</h2><p>Von der ersten Suche bis zum persönlichen Engagement-Nachweis – Mitwirklich macht den Weg einfach.</p><Link to="/so-funktionierts" className="btn btn-light">So funktioniert's <ArrowRight size={17} /></Link></div>
+      <div className="how-intro"><span className="eyebrow green-eyebrow">{t("Einfach loslegen")}</span><h2>{t("Engagement, das")}<br /><em>{t("sichtbar")}</em> {t("wird.")}</h2><p>{t("Von der ersten Suche bis zum persönlichen Engagement-Nachweis – Mitwirklich macht den Weg einfach.")}</p><Link to="/so-funktionierts" className="btn btn-light">{t("So funktioniert's")} <ArrowRight size={17} /></Link></div>
       <div className="how-steps">
         <div className="how-step"><span>01</span><div className="step-icon"><Compass size={22} /></div><h3>Finde dein Ehrenamt</h3><p>Entdecke Angebote, die zu deinen Interessen, Fähigkeiten und deiner Zeit passen.</p></div>
         <div className="how-step"><span>02</span><div className="step-icon"><Users size={22} /></div><h3>Engagiere dich</h3><p>Bewirb dich mit einer kurzen Nachricht und lerne den Anbieter kennen.</p></div>
@@ -134,7 +136,7 @@ function HomePage() {
       </div>
     </div></div></section>
 
-    <section className="section cta-section"><div className="container cta-panel"><div><span className="eyebrow green-eyebrow">Für Vereine & Initiativen</span><h2>Du suchst helfende Hände?</h2><p>Erreiche Menschen, die sich engagieren wollen. Erstelle kostenlos ein Angebot und finde Unterstützung für dein Projekt.</p></div><Link to="/registrieren?role=provider" className="btn btn-primary">Ehrenamt anbieten <ArrowRight size={17} /></Link></div></section>
+    <section className="section cta-section"><div className="container cta-panel"><div><span className="eyebrow green-eyebrow">Für Vereine & Initiativen</span><h2>Du suchst helfende Hände?</h2><p>Erreiche Menschen, die sich engagieren wollen. Erstelle kostenlos ein Angebot und finde Unterstützung für dein Projekt.</p></div><Link to="/registrieren?role=provider" className="btn btn-primary">{t("Ehrenamt anbieten")} <ArrowRight size={17} /></Link></div></section>
   </>;
 }
 
@@ -172,24 +174,24 @@ function DiscoverPage() {
   const submit = (event: FormEvent) => { event.preventDefault(); const next = new URLSearchParams(); if (q) next.set("q", q); if (city) next.set("city", city); if (category) next.set("category", category); setParams(next); };
 
   return <div className="page-wrap"><div className="container">
-    <div className="page-intro"><div><span className="eyebrow green-eyebrow">Finde deinen Platz</span><h1>Alle Angebote <em>entdecken.</em></h1><p>Finde das Engagement, das zu dir und deinem Alltag passt.</p></div><Link to="/anbieten" className="btn btn-primary"><Plus size={17} /> Angebot erstellen</Link></div>
+    <div className="page-intro"><div><span className="eyebrow green-eyebrow">Finde deinen Platz</span><h1>{t("Alle Angebote")} <em>entdecken.</em></h1><p>{t("Finde das Engagement, das zu dir und deinem Alltag passt.")}</p></div><Link to="/anbieten" className="btn btn-primary"><Plus size={17} /> {t("Angebot erstellen")}</Link></div>
     <form className="discover-search" onSubmit={submit}>
       <label><Search size={19} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tätigkeit, Stichwort oder Fähigkeit" /></label>
       <span className="search-divider" />
-      <label><MapPin size={19} /><input value={city} onChange={(e) => setCity(e.target.value)} placeholder="Standort" /></label>
-      <button className="btn btn-primary" type="submit">Suchen <ArrowRight size={16} /></button>
+      <label><MapPin size={19} /><input value={city} onChange={(e) => setCity(e.target.value)} placeholder={t("Standort")} /></label>
+      <button className="btn btn-primary" type="submit">{t("Suchen")} <ArrowRight size={16} /></button>
     </form>
     <div className="discover-layout">
       <aside className={`filter-sidebar ${filtersOpen ? "filters-visible" : ""}`}>
-        <div className="filter-heading"><strong><SlidersHorizontal size={17} /> Filter</strong><button className="text-link" onClick={() => { setCategory(""); setCity(""); setEffort(""); setQ(""); }}>Zurücksetzen</button><button className="icon-btn filter-close" onClick={() => setFiltersOpen(false)}><X /></button></div>
-        <div className="filter-group"><strong>Kategorie</strong><div className="filter-options">{CATEGORIES.map((item) => <label key={item}><input type="radio" name="category" checked={category === item} onChange={() => setCategory(category === item ? "" : item)} />{item}</label>)}</div></div>
-        <div className="filter-group"><strong>Zeitaufwand</strong><div className="filter-options">{[{value:"under2",label:"Bis 2 Stunden"},{value:"2to4",label:"2–4 Stunden"},{value:"over4",label:"Mehr als 4 Stunden"}].map((item) => <label key={item.value}><input type="radio" name="effort" checked={effort === item.value} onChange={() => setEffort(effort === item.value ? "" : item.value)} />{item.label}</label>)}</div></div>
-        <div className="filter-group"><strong>Zeitraum</strong><p className="filter-hint">Aktuell werden alle aktiven Angebote angezeigt. Termine findest du in den Angebotsdetails.</p></div>
-        <button className="btn btn-primary filter-apply" onClick={() => setFiltersOpen(false)}>Ergebnisse anzeigen</button>
+        <div className="filter-heading"><strong><SlidersHorizontal size={17} /> {t("Filter")}</strong><button className="text-link" onClick={() => { setCategory(""); setCity(""); setEffort(""); setQ(""); }}>{t("Zurücksetzen")}</button><button className="icon-btn filter-close" onClick={() => setFiltersOpen(false)}><X /></button></div>
+        <div className="filter-group"><strong>{t("Kategorie")}</strong><div className="filter-options">{CATEGORIES.map((item) => <label key={item}><input type="radio" name="category" checked={category === item} onChange={() => setCategory(category === item ? "" : item)} />{item}</label>)}</div></div>
+        <div className="filter-group"><strong>{t("Zeitaufwand")}</strong><div className="filter-options">{[{value:"under2",label:"Bis 2 Stunden"},{value:"2to4",label:"2–4 Stunden"},{value:"over4",label:"Mehr als 4 Stunden"}].map((item) => <label key={item.value}><input type="radio" name="effort" checked={effort === item.value} onChange={() => setEffort(effort === item.value ? "" : item.value)} />{item.label}</label>)}</div></div>
+        <div className="filter-group"><strong>{t("Zeitraum")}</strong><p className="filter-hint">{t("Aktuell werden alle aktiven Angebote angezeigt. Termine findest du in den Angebotsdetails.")}</p></div>
+        <button className="btn btn-primary filter-apply" onClick={() => setFiltersOpen(false)}>{t("Ergebnisse anzeigen")}</button>
       </aside>
       <div className="results-area">
-        <div className="results-toolbar"><div><strong>{results.length} {results.length === 1 ? "Angebot" : "Angebote"}</strong><span className="muted"> · passende Möglichkeiten für dich</span></div><div className="results-controls"><button className="btn btn-filter-mobile" onClick={() => setFiltersOpen(true)}><Filter size={16} /> Filter {activeFilters > 0 && <span>{activeFilters}</span>}</button><label className="sort-select">Sortieren <select value={sort} onChange={(e) => setSort(e.target.value)}><option value="match">Empfehlung</option><option value="new">Neueste zuerst</option><option value="title">Alphabetisch</option></select></label></div></div>
-        {results.length ? <div className="listing-grid">{results.map((result) => <ListingCard key={result.listing.id} listing={result.listing} matchScore={profile ? result.score : undefined} />)}</div> : <div className="empty-state"><div className="empty-icon"><Search size={26} /></div><h3>Keine passenden Angebote gefunden</h3><p>Ändere deine Suche oder entferne einzelne Filter.</p><button className="btn btn-outline" onClick={() => { setQ(""); setCity(""); setCategory(""); setEffort(""); }}>Filter zurücksetzen</button></div>}
+        <div className="results-toolbar"><div><strong>{results.length} {results.length === 1 ? "Angebot" : "Angebote"}</strong><span className="muted"> · passende Möglichkeiten für dich</span></div><div className="results-controls"><button className="btn btn-filter-mobile" onClick={() => setFiltersOpen(true)}><Filter size={16} /> Filter {activeFilters > 0 && <span>{activeFilters}</span>}</button><label className="sort-select">{t("Sortieren")} <select value={sort} onChange={(e) => setSort(e.target.value)}><option value="match">{t("Empfehlung")}</option><option value="new">{t("Neueste zuerst")}</option><option value="title">{t("Alphabetisch")}</option></select></label></div></div>
+        {results.length ? <div className="listing-grid">{results.map((result) => <ListingCard key={result.listing.id} listing={result.listing} matchScore={profile ? result.score : undefined} />)}</div> : <div className="empty-state"><div className="empty-icon"><Search size={26} /></div><h3>{t("Keine passenden Angebote gefunden")}</h3><p>{t("Ändere deine Suche oder entferne einzelne Filter.")}</p><button className="btn btn-outline" onClick={() => { setQ(""); setCity(""); setCategory(""); setEffort(""); }}>Filter zurücksetzen</button></div>}
       </div>
     </div>
   </div></div>;
@@ -219,7 +221,7 @@ function DetailPage() {
   };
   const navigate = useNavigate();
   const toast = useToast();
-  if (!listing) return <div className="page-wrap"><div className="container"><div className="empty-state"><h2>Angebot nicht gefunden</h2><Link to="/angebote" className="btn btn-primary">Zur Angebotsübersicht</Link></div></div></div>;
+  if (!listing) return <div className="page-wrap"><div className="container"><div className="empty-state"><h2>{t("Angebot nicht gefunden")}</h2><Link to="/angebote" className="btn btn-primary">{t("Zur Angebotsübersicht")}</Link></div></div></div>;
   const existing = applications.find((item) => item.listingId === listing.id && item.applicantId === profile?.id);
   const related = listings.filter((item) => item.providerId === listing.providerId && item.id !== listing.id && item.status === "active").slice(0, 2);
 
@@ -237,15 +239,15 @@ function DetailPage() {
   };
 
   return <div className="page-wrap"><div className="container detail-container">
-    <Link to="/angebote" className="back-link"><ChevronRight size={16} className="back-chevron" /> Alle Angebote</Link>
+    <Link to="/angebote" className="back-link"><ChevronRight size={16} className="back-chevron" /> {t("Alle Angebote")}</Link>
     <div className="detail-layout">
       <div className="detail-main">
         <div className="detail-hero-image"><img src={listing.image} alt="" />{listing.demo && <span className="demo-tag">Demo-Angebot</span>}</div>
         <div className="detail-title-row"><div><span className="category-pill">{listing.category}</span><h1>{listing.title}</h1><p className="detail-subtitle"><MapPin size={17} /> {listing.city} <span>·</span> Veröffentlicht am {dateLabel(listing.createdAt)}</p></div><button className={"icon-btn favorite-btn " + (saved ? "favorite-active" : "")} aria-label={saved ? "Aus Merkliste entfernen" : "Angebot merken"} aria-pressed={saved} onClick={toggleSaved}><Heart fill={saved ? "currentColor" : "none"} /></button></div>
-        <div className="detail-content-section"><h2>Über diese Tätigkeit</h2><p className="detail-long-text">{listing.description}</p></div>
-        <div className="detail-facts"><div><Clock3 /><span><small>Zeitaufwand</small><strong>{listing.commitment}</strong></span></div><div><CalendarDays /><span><small>Zeitraum</small><strong>{dateLabel(listing.periodStart)}{listing.periodEnd !== listing.periodStart ? " – " + dateLabel(listing.periodEnd) : ""}</strong></span></div><div><Users /><span><small>Gesucht werden</small><strong>{listing.slots} {listing.slots === 1 ? "Person" : "Personen"}</strong></span></div></div>
-        <div className="detail-content-section"><h2>Das solltest du mitbringen</h2><div className="skill-chips">{listing.skills.map((skill) => <span key={skill}>{skill}</span>)}</div><p>{listing.requirements}</p></div>
-        <div className="report-inline"><span>Ist dir etwas aufgefallen?</span><button className="text-link" onClick={() => setReportOpen(true)}>Angebot melden</button></div>
+        <div className="detail-content-section"><h2>{t("Über diese Tätigkeit")}</h2><p className="detail-long-text">{listing.description}</p></div>
+        <div className="detail-facts"><div><Clock3 /><span><small>{t("Zeitaufwand")}</small><strong>{listing.commitment}</strong></span></div><div><CalendarDays /><span><small>{t("Zeitraum")}</small><strong>{dateLabel(listing.periodStart)}{listing.periodEnd !== listing.periodStart ? " – " + dateLabel(listing.periodEnd) : ""}</strong></span></div><div><Users /><span><small>{t("Gesucht werden")}</small><strong>{listing.slots} {listing.slots === 1 ? "Person" : "Personen"}</strong></span></div></div>
+        <div className="detail-content-section"><h2>{t("Das solltest du mitbringen")}</h2><div className="skill-chips">{listing.skills.map((skill) => <span key={skill}>{skill}</span>)}</div><p>{listing.requirements}</p></div>
+        <div className="report-inline"><span>Ist dir etwas aufgefallen?</span><button className="text-link" onClick={() => setReportOpen(true)}>{t("Angebot melden")}</button></div>
         {related.length > 0 && <div className="related-section"><h2>Weitere Angebote von {listing.providerName}</h2><div className="listing-grid related-grid">{related.map((item) => <ListingCard key={item.id} listing={item} compact />)}</div></div>}
       </div>
       <aside className="detail-aside"><div className="apply-card">
@@ -254,15 +256,15 @@ function DetailPage() {
         <div className="apply-info"><span><MapPin size={16} /> {listing.city}</span><span><Clock3 size={16} /> {listing.commitment}</span></div>
         {existing ? <div className="application-state"><CheckCircle2 /><strong>Du hast dich bereits beworben</strong><span>Status: {existing.status === "pending" ? "Ausstehend" : existing.status === "accepted" ? "Angenommen" : existing.status === "rejected" ? "Abgelehnt" : "Abgeschlossen"}</span><Link to="/bewerbungen" className="text-link">Bewerbung ansehen</Link></div>
         : profile?.id === listing.providerId ? <div className="application-state"><CheckCircle2 />Das ist dein eigenes Angebot.</div>
-        : <button className="btn btn-primary btn-block" onClick={() => profile ? setApplyOpen(true) : navigate("/login")}>Jetzt bewerben <ArrowRight size={17} /></button>}
-        <p className="apply-disclaimer"><ShieldCheck size={15} /> Deine Kontaktdaten werden nicht öffentlich angezeigt.</p>
+        : <button className="btn btn-primary btn-block" onClick={() => profile ? setApplyOpen(true) : navigate("/login")}>{t("Jetzt bewerben")} <ArrowRight size={17} /></button>}
+        <p className="apply-disclaimer"><ShieldCheck size={15} /> {t("Deine Kontaktdaten werden nicht öffentlich angezeigt.")}</p>
         <div className="apply-divider" />
-        <div className="provider-about"><strong>Über den Anbieter</strong><p>Die Kontaktaufnahme läuft zunächst über deine Bewerbung. Weitere Informationen erhältst du nach der Rückmeldung.</p></div>
+        <div className="provider-about"><strong>{t("Über den Anbieter")}</strong><p>Die Kontaktaufnahme läuft zunächst über deine Bewerbung. Weitere Informationen erhältst du nach der Rückmeldung.</p></div>
       </div></aside>
     </div>
   </div>
   {applyOpen && <Modal title="Auf dieses Ehrenamt bewerben" onClose={() => setApplyOpen(false)}><form className="stack-form" onSubmit={submitApplication}><p>Schreibe {listing.providerName}, warum du dich für diese Tätigkeit interessierst.</p><label>Deine Nachricht<textarea value={message} onChange={(e) => setMessage(e.target.value)} required minLength={10} maxLength={1200} placeholder="Hallo, ich interessiere mich für ..." rows={5} /></label><small className="muted">Deine Bewerbung ist nur für den Anbieter sichtbar.</small><button className="btn btn-primary btn-block" disabled={busy}>{busy ? "Wird gesendet ..." : "Bewerbung absenden"} <Send size={16} /></button></form></Modal>}
-  {reportOpen && <Modal title="Angebot melden" onClose={() => setReportOpen(false)}><form className="stack-form" onSubmit={submitReport}><p>Beschreibe kurz, warum dieses Angebot überprüft werden sollte.</p><label>Grund der Meldung<textarea value={reportReason} onChange={(e) => setReportReason(e.target.value)} required minLength={8} maxLength={800} rows={4} placeholder="Was ist dir aufgefallen?" /></label><button className="btn btn-primary btn-block" disabled={busy}>Meldung absenden</button></form></Modal>}
+  {reportOpen && <Modal title={t("Angebot melden")} onClose={() => setReportOpen(false)}><form className="stack-form" onSubmit={submitReport}><p>Beschreibe kurz, warum dieses Angebot überprüft werden sollte.</p><label>Grund der Meldung<textarea value={reportReason} onChange={(e) => setReportReason(e.target.value)} required minLength={8} maxLength={800} rows={4} placeholder="Was ist dir aufgefallen?" /></label><button className="btn btn-primary btn-block" disabled={busy}>Meldung absenden</button></form></Modal>}
   </div>;
 }
 
@@ -302,23 +304,23 @@ function AuthPage({ mode }: { mode: "login" | "register" }) {
     finally { setBusy(false); }
   };
 
-  return <div className="auth-page"><div className="auth-decoration"><div className="auth-decoration-shape" /><div className="auth-decoration-content"><span className="eyebrow">Dein Engagement beginnt hier</span><h2>Zusammen lässt sich mehr bewegen.</h2><p>Finde Menschen, Projekte und Aufgaben, die zu dir passen.</p><div className="auth-testimonial"><div className="testimonial-stars"><Star /><Star /><Star /><Star /><Star /></div><p>„Es war noch nie so einfach, mein Engagement mit meinem Alltag zu verbinden.“</p><span>– Demo-Nutzerin</span></div></div></div>
+  return <div className="auth-page"><div className="auth-decoration"><div className="auth-decoration-shape" /><div className="auth-decoration-content"><span className="eyebrow">{t("Dein Engagement beginnt hier")}</span><h2>{t("Zusammen lässt sich mehr bewegen.")}</h2><p>{t("Finde Menschen, Projekte und Aufgaben, die zu dir passen.")}</p><div className="auth-testimonial"><div className="testimonial-stars"><Star /><Star /><Star /><Star /><Star /></div><p>„Es war noch nie so einfach, mein Engagement mit meinem Alltag zu verbinden.“</p><span>– Demo-Nutzerin</span></div></div></div>
   <div className="auth-form-side"><div className="auth-form-wrap"><Link to="/" className="brand auth-brand"><span className="brand-mark"><HeartHandshake size={22} /></span><span className="brand-name">mitwirklich<span>zeigen</span></span></Link>
     <span className="eyebrow green-eyebrow">{mode === "login" ? "Willkommen zurück" : "Schön, dass du dabei bist"}</span><h1>{mode === "login" ? "Schön, dich zu sehen." : "Erstelle dein Konto."}</h1><p className="auth-lead">{mode === "login" ? "Melde dich an und mach dort weiter, wo du aufgehört hast." : "Ein paar Angaben – und du bist bereit, etwas zu bewegen."}</p>
-    {mode === "register" && <div className="role-picker"><button className={role === "volunteer" ? "active" : ""} onClick={() => setRole("volunteer")} type="button"><HandHeart size={19} /><strong>Ich möchte helfen</strong><small>Engagement entdecken</small></button><button className={role === "provider" ? "active" : ""} onClick={() => setRole("provider")} type="button"><BriefcaseBusiness size={19} /><strong>Ich suche Hilfe</strong><small>Angebote veröffentlichen</small></button></div>}
+    {mode === "register" && <div className="role-picker"><button className={role === "volunteer" ? "active" : ""} onClick={() => setRole("volunteer")} type="button"><HandHeart size={19} /><strong>{t("Ich möchte helfen")}</strong><small>{t("Engagement entdecken")}</small></button><button className={role === "provider" ? "active" : ""} onClick={() => setRole("provider")} type="button"><BriefcaseBusiness size={19} /><strong>{t("Ich suche Hilfe")}</strong><small>{t("Angebote veröffentlichen")}</small></button></div>}
     <form className="stack-form auth-stack" onSubmit={submit}>
-      {mode === "register" && <div className="form-two"><label>Vorname<input value={firstName} onChange={(e) => setFirstName(e.target.value)} required placeholder="Vorname" /></label><label>Nachname<input value={lastName} onChange={(e) => setLastName(e.target.value)} required placeholder="Nachname" /></label></div>}
-      <label>E-Mail-Adresse<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="name@beispiel.de" autoComplete="email" /></label>
-      <label>Passwort<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={mode === "register" ? 8 : 1} placeholder={mode === "register" ? "Mindestens 8 Zeichen" : "Dein Passwort"} autoComplete={mode === "login" ? "current-password" : "new-password"} /></label>
+      {mode === "register" && <div className="form-two"><label>{t("Vorname")}<input value={firstName} onChange={(e) => setFirstName(e.target.value)} required placeholder={t("Vorname")} /></label><label>{t("Nachname")}<input value={lastName} onChange={(e) => setLastName(e.target.value)} required placeholder={t("Nachname")} /></label></div>}
+      <label>{t("E-Mail-Adresse")}<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="name@beispiel.de" autoComplete="email" /></label>
+      <label>{t("Passwort")}<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={mode === "register" ? 8 : 1} placeholder={mode === "register" ? "Mindestens 8 Zeichen" : "Dein Passwort"} autoComplete={mode === "login" ? "current-password" : "new-password"} /></label>
       {mode === "register" && <>
-        <label>Wohnort<input value={city} onChange={(e) => setCity(e.target.value)} required placeholder="Stadt" /></label>
-        <label>Altersgruppe<select value={ageGroup} onChange={(e) => setAgeGroup(e.target.value)}><option value="unter 16">Unter 16</option><option value="16-17">16–17 Jahre</option><option value="18-24">18–24 Jahre</option><option value="25-34">25–34 Jahre</option><option value="35-49">35–49 Jahre</option><option value="50+">50+ Jahre</option></select></label><div className="form-note"><ShieldCheck size={16} /> Minderjährige sollten nur altersgerechte Angebote mit klarer Aufsicht und Schutzregeln des verantwortlichen Trägers nutzen. Die Plattform ersetzt keine erforderliche Einwilligung oder Betreuung.</div>
-        {role === "volunteer" ? <><div className="form-choice-group"><strong>Was interessiert dich?</strong><small>Wähle mehrere Bereiche.</small><div className="choice-chips">{["Fußball","Basketball","Kinder und Jugendliche","Nachhilfe","Umweltschutz","Tierschutz","Handwerk","Musik","Veranstaltungen","Soziales","Sport","Bildung"].map((item) => <button key={item} type="button" className={interests.includes(item) ? "selected" : ""} onClick={() => toggle(interests, setInterests, item)}>{interests.includes(item) && <Check size={13} />}{item}</button>)}</div></div>
-        <div className="form-choice-group"><strong>Deine Fähigkeiten</strong><div className="choice-chips">{["Teamarbeit","Organisation","Kommunikation","Handwerk","Erste Hilfe","Pädagogik","Kreativität"].map((item) => <button key={item} type="button" className={skills.includes(item) ? "selected" : ""} onClick={() => toggle(skills, setSkills, item)}>{skills.includes(item) && <Check size={13} />}{item}</button>)}</div></div></>
-        : <><label>Name deiner Organisation / deines Projekts<input value={providerName} onChange={(e) => setProviderName(e.target.value)} required placeholder="Organisation oder Initiative" /></label><label>Kurze Beschreibung<textarea rows={3} value={providerDescription} onChange={(e) => setProviderDescription(e.target.value)} placeholder="Wofür setzt ihr euch ein?" /></label></>}
+        <label>{t("Wohnort")}<input value={city} onChange={(e) => setCity(e.target.value)} required placeholder="Stadt" /></label>
+        <label>{t("Altersgruppe")}<select value={ageGroup} onChange={(e) => setAgeGroup(e.target.value)}><option value="unter 16">Unter 16</option><option value="16-17">16–17 Jahre</option><option value="18-24">18–24 Jahre</option><option value="25-34">25–34 Jahre</option><option value="35-49">35–49 Jahre</option><option value="50+">50+ Jahre</option></select></label><div className="form-note"><ShieldCheck size={16} /> Minderjährige sollten nur altersgerechte Angebote mit klarer Aufsicht und Schutzregeln des verantwortlichen Trägers nutzen. Die Plattform ersetzt keine erforderliche Einwilligung oder Betreuung.</div>
+        {role === "volunteer" ? <><div className="form-choice-group"><strong>{t("Was interessiert dich?")}</strong><small>{t("Wähle mehrere Bereiche.")}</small><div className="choice-chips">{["Fußball","Basketball","Kinder und Jugendliche","Nachhilfe","Umweltschutz","Tierschutz","Handwerk","Musik","Veranstaltungen","Soziales","Sport","Bildung"].map((item) => <button key={item} type="button" className={interests.includes(item) ? "selected" : ""} onClick={() => toggle(interests, setInterests, item)}>{interests.includes(item) && <Check size={13} />}{item}</button>)}</div></div>
+        <div className="form-choice-group"><strong>{t("Deine Fähigkeiten")}</strong><div className="choice-chips">{["Teamarbeit","Organisation","Kommunikation","Handwerk","Erste Hilfe","Pädagogik","Kreativität"].map((item) => <button key={item} type="button" className={skills.includes(item) ? "selected" : ""} onClick={() => toggle(skills, setSkills, item)}>{skills.includes(item) && <Check size={13} />}{item}</button>)}</div></div></>
+        : <><label>{t("Name deiner Organisation / deines Projekts")}<input value={providerName} onChange={(e) => setProviderName(e.target.value)} required placeholder="Organisation oder Initiative" /></label><label>{t("Kurze Beschreibung")}<textarea rows={3} value={providerDescription} onChange={(e) => setProviderDescription(e.target.value)} placeholder="Wofür setzt ihr euch ein?" /></label></>}
       </>}
       <button className="btn btn-primary btn-block auth-submit" disabled={busy || loading}>{busy || loading ? "Einen Moment ..." : mode === "login" ? "Anmelden" : "Konto erstellen"} <ArrowRight size={17} /></button>
-      {runtimeMode === "demo" && <div className="demo-mode-note"><ShieldCheck size={16} /><span>Demo-Modus: Du kannst dich mit beliebigen Testdaten anmelden. Es wird keine E-Mail versendet.</span></div>}
+      {runtimeMode === "demo" && <div className="demo-mode-note"><ShieldCheck size={16} /><span>{t("Demo-Modus: Du kannst dich mit beliebigen Testdaten anmelden. Es wird keine E-Mail versendet.")}</span></div>}
       {runtimeMode === "supabase" && <div className="form-note">Bei aktivierter Supabase-Authentifizierung kann eine E-Mail-Bestätigung erforderlich sein.</div>}
     </form>
     <p className="auth-switch">{mode === "login" ? "Noch kein Konto?" : "Du hast bereits ein Konto?"} <Link to={mode === "login" ? "/registrieren" : "/login"}>{mode === "login" ? "Jetzt registrieren" : "Anmelden"}</Link></p>
@@ -376,25 +378,25 @@ function CreateListingPage() {
     finally { setBusy(false); }
   };
   return <div className="page-wrap"><div className="container narrow-container">
-    <div className="page-intro compact-intro"><div><span className="eyebrow green-eyebrow">Für Organisationen & Engagierte</span><h1>Ehrenamt <em>anbieten.</em></h1><p>Erstelle ein Inserat und finde Menschen, die dein Projekt unterstützen möchten.</p></div></div>
+    <div className="page-intro compact-intro"><div><span className="eyebrow green-eyebrow">{t("Für Organisationen & Engagierte")}</span><h1>{t("Ehrenamt")} <em>{t("anbieten.")}</em></h1><p>{t("Erstelle ein Inserat und finde Menschen, die dein Projekt unterstützen möchten.")}</p></div></div>
     <form className="listing-form card-panel" onSubmit={submit}>
-      <div className="form-section"><span className="form-step">01</span><div className="form-section-content"><h2>Dein Angebot</h2><p>Gib deiner Suche einen klaren Titel und beschreibe, worum es geht.</p>
-        <label>Titel der Tätigkeit<input value={form.title} onChange={(e) => update("title", e.target.value)} required minLength={6} maxLength={100} placeholder="z. B. Jugendfußballtrainer gesucht" /></label>
-        <label>Beschreibung<textarea value={form.description} onChange={(e) => update("description", e.target.value)} required minLength={30} rows={5} placeholder="Beschreibe die Aufgabe, dein Projekt und was Engagierte erwartet ..." /></label>
-        <label>Kategorie<select value={form.category} onChange={(e) => update("category", e.target.value as Category)}>{CATEGORIES.map((category) => <option key={category}>{category}</option>)}</select></label>
+      <div className="form-section"><span className="form-step">01</span><div className="form-section-content"><h2>{t("Dein Angebot")}</h2><p>{t("Gib deiner Suche einen klaren Titel und beschreibe, worum es geht.")}</p>
+        <label>{t("Titel der Tätigkeit")}<input value={form.title} onChange={(e) => update("title", e.target.value)} required minLength={6} maxLength={100} placeholder="z. B. Jugendfußballtrainer gesucht" /></label>
+        <label>{t("Beschreibung")}<textarea value={form.description} onChange={(e) => update("description", e.target.value)} required minLength={30} rows={5} placeholder="Beschreibe die Aufgabe, dein Projekt und was Engagierte erwartet ..." /></label>
+        <label>{t("Kategorie")}<select value={form.category} onChange={(e) => update("category", e.target.value as Category)}>{CATEGORIES.map((category) => <option key={category}>{category}</option>)}</select></label>
       </div></div>
-      <div className="form-section"><span className="form-step">02</span><div className="form-section-content"><h2>Ort & Zeitraum</h2><p>Wo findet das Engagement statt und wann wird Unterstützung gesucht?</p>
-        <label>Standort<input value={form.city} onChange={(e) => update("city", e.target.value)} required placeholder="Stadt oder Ortsteil" /></label>
-        <div className="form-two"><label>Startdatum<input type="date" value={form.periodStart} onChange={(e) => update("periodStart", e.target.value)} required /></label><label>Enddatum<input type="date" value={form.periodEnd} min={form.periodStart} onChange={(e) => update("periodEnd", e.target.value)} required /></label></div>
-        <label>Zeitaufwand<select value={form.commitment} onChange={(e) => update("commitment", e.target.value)}><option>Einmalig, ca. 2 Stunden</option><option>Einmalig, ca. 4 Stunden</option><option>Einmalig, 3–5 Stunden</option><option>1 Stunde pro Woche</option><option>2 Stunden pro Woche</option><option>2–3 Stunden pro Woche</option><option>3–4 Stunden pro Woche</option><option>Flexibel nach Absprache</option></select></label>
+      <div className="form-section"><span className="form-step">02</span><div className="form-section-content"><h2>{t("Ort & Zeitraum")}</h2><p>{t("Wo findet das Engagement statt und wann wird Unterstützung gesucht?")}</p>
+        <label>{t("Standort")}<input value={form.city} onChange={(e) => update("city", e.target.value)} required placeholder="Stadt oder Ortsteil" /></label>
+        <div className="form-two"><label>{t("Startdatum")}<input type="date" value={form.periodStart} onChange={(e) => update("periodStart", e.target.value)} required /></label><label>{t("Enddatum")}<input type="date" value={form.periodEnd} min={form.periodStart} onChange={(e) => update("periodEnd", e.target.value)} required /></label></div>
+        <label>{t("Zeitaufwand")}<select value={form.commitment} onChange={(e) => update("commitment", e.target.value)}><option>Einmalig, ca. 2 Stunden</option><option>Einmalig, ca. 4 Stunden</option><option>Einmalig, 3–5 Stunden</option><option>1 Stunde pro Woche</option><option>2 Stunden pro Woche</option><option>2–3 Stunden pro Woche</option><option>3–4 Stunden pro Woche</option><option>Flexibel nach Absprache</option></select></label>
       </div></div>
-      <div className="form-section"><span className="form-step">03</span><div className="form-section-content"><h2>Wen suchst du?</h2><p>Welche Fähigkeiten und Voraussetzungen sind hilfreich?</p>
-        <label>Benötigte Fähigkeiten<input value={form.skills} onChange={(e) => update("skills", e.target.value)} placeholder="Mit Komma trennen, z. B. Teamarbeit, Fußball" /></label>
-        <label>Voraussetzungen<textarea rows={3} value={form.requirements} onChange={(e) => update("requirements", e.target.value)} placeholder="Gibt es etwas, das Interessierte wissen sollten?" /></label>
-        <label>Anzahl gesuchter Helfer<input type="number" min="1" max="500" value={form.slots} onChange={(e) => update("slots", Number(e.target.value))} required /></label>
+      <div className="form-section"><span className="form-step">03</span><div className="form-section-content"><h2>{t("Wen suchst du?")}</h2><p>{t("Welche Fähigkeiten und Voraussetzungen sind hilfreich?")}</p>
+        <label>{t("Benötigte Fähigkeiten")}<input value={form.skills} onChange={(e) => update("skills", e.target.value)} placeholder="Mit Komma trennen, z. B. Teamarbeit, Fußball" /></label>
+        <label>{t("Voraussetzungen")}<textarea rows={3} value={form.requirements} onChange={(e) => update("requirements", e.target.value)} placeholder="Gibt es etwas, das Interessierte wissen sollten?" /></label>
+        <label>{t("Anzahl gesuchter Helfer")}<input type="number" min="1" max="500" value={form.slots} onChange={(e) => update("slots", Number(e.target.value))} required /></label>
         <label>Bilddatei hochladen (JPG, PNG oder WebP)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageFile} /><small className="muted">Maximal 2 MB. Im Demo-Modus bleibt das Bild lokal in deinem Browser.</small></label><label>Oder Bild-URL verwenden (optional)<input type="url" value={form.image.startsWith("data:") ? "" : form.image} onChange={(e) => update("image", e.target.value)} placeholder="https://..." /></label>
       </div></div>
-      <div className="form-footer"><p><ShieldCheck size={16} /> Deine Kontaktdaten bleiben geschützt und werden nicht öffentlich angezeigt.</p><button className="btn btn-primary" disabled={busy}>{busy ? "Wird veröffentlicht ..." : "Angebot veröffentlichen"} <ArrowRight size={17} /></button></div>
+      <div className="form-footer"><p><ShieldCheck size={16} /> {t("Deine Kontaktdaten bleiben geschützt und werden nicht öffentlich angezeigt.")}</p><button className="btn btn-primary" disabled={busy}>{busy ? "Wird veröffentlicht ..." : "Angebot veröffentlichen"} <ArrowRight size={17} /></button></div>
     </form>
   </div></div>;
 }
@@ -413,7 +415,7 @@ function DashboardPage() {
   const myListings = listings.filter((item) => item.providerId === profile.id);
   const recent = myApplications.slice(0, 3);
   return <div className="page-wrap dashboard-wrap"><div className="container">
-    <div className="dashboard-welcome"><div><span className="eyebrow green-eyebrow">Dein Bereich</span><h1>Hallo, {profile.firstName}.</h1><p>Schön, dass du dich engagierst. Hier ist dein Überblick.</p></div><div className="dashboard-mode">{mode === "demo" ? "Demo-Konto" : "Verbundenes Konto"} <span className={mode === "demo" ? "mode-dot demo-dot" : "mode-dot"} /></div></div>
+    <div className="dashboard-welcome"><div><span className="eyebrow green-eyebrow">{t("Dein Bereich")}</span><h1>Hallo, {profile.firstName}.</h1><p>Schön, dass du dich engagierst. Hier ist dein Überblick.</p></div><div className="dashboard-mode">{mode === "demo" ? "Demo-Konto" : "Verbundenes Konto"} <span className={mode === "demo" ? "mode-dot demo-dot" : "mode-dot"} /></div></div>
     <div className="stats-grid">
       <div className="stat-card stat-highlight"><div className="stat-icon"><Award /></div><span>Deine Punkte</span><strong>{totalHours}</strong><small>1 bestätigte Stunde = 1 Punkt</small></div>
       <div className="stat-card"><div className="stat-icon"><Clock3 /></div><span>Bestätigte Stunden</span><strong>{totalHours}</strong><small>Dein Engagement zählt</small></div>
@@ -433,9 +435,9 @@ function DashboardPage() {
         </>}
       </div>
       <aside className="dashboard-side-col">
-        <div className="profile-summary card-panel"><div className="profile-summary-top"><div className="profile-large-avatar">{profile.firstName.slice(0,1)}{profile.lastName.slice(0,1)}</div><div><strong>{displayName(profile)}</strong><span>{profile.role === "provider" ? "Anbieterprofil" : "Engagierte Person"}</span></div></div><div className="profile-summary-info"><span><MapPin size={15} /> {profile.city}</span><span><Mail size={15} /> {profile.email}</span></div><Link to="/profil" className="btn btn-outline btn-block">Profil bearbeiten <Pencil size={15} /></Link></div>
-        <div className="dashboard-shortcuts"><strong>Schnellzugriff</strong><Link to="/bewerbungen"><Send size={17} /> Meine Bewerbungen <ChevronRight size={16} /></Link><Link to="/punkte"><Award size={17} /> Meine Punkte <ChevronRight size={16} /></Link><Link to="/zertifikate"><FileDown size={17} /> Zertifikate <ChevronRight size={16} /></Link>{profile.role !== "volunteer" && <Link to="/anbieter"><BriefcaseBusiness size={17} /> Anbieter-Dashboard <ChevronRight size={16} /></Link>}</div>
-        <div className="dashboard-tip"><div><Sparkles size={18} /> Tipp</div><p>Halte dein Profil aktuell. Je genauer deine Interessen und Fähigkeiten sind, desto besser passen deine Empfehlungen.</p><Link to="/profil">Profil vervollständigen <ArrowRight size={15} /></Link></div>
+        <div className="profile-summary card-panel"><div className="profile-summary-top"><div className="profile-large-avatar">{profile.firstName.slice(0,1)}{profile.lastName.slice(0,1)}</div><div><strong>{displayName(profile)}</strong><span>{profile.role === "provider" ? "Anbieterprofil" : "Engagierte Person"}</span></div></div><div className="profile-summary-info"><span><MapPin size={15} /> {profile.city}</span><span><Mail size={15} /> {profile.email}</span></div><Link to="/profil" className="btn btn-outline btn-block">{t("Profil bearbeiten")} <Pencil size={15} /></Link></div>
+        <div className="dashboard-shortcuts"><strong>Schnellzugriff</strong><Link to="/bewerbungen"><Send size={17} /> Meine Bewerbungen <ChevronRight size={16} /></Link><Link to="/punkte"><Award size={17} /> Meine Punkte <ChevronRight size={16} /></Link><Link to="/zertifikate"><FileDown size={17} /> Zertifikate <ChevronRight size={16} /></Link><Link to="/anbieter"><BriefcaseBusiness size={17} /> Anbieter-Dashboard <ChevronRight size={16} /></Link></div>
+        <div className="dashboard-tip"><div><Sparkles size={18} /> Tipp</div><p>Halte dein Profil aktuell. Je genauer deine Interessen und Fähigkeiten sind, desto besser passen deine Empfehlungen.</p><Link to="/profil">{t("Profil vervollständigen")} <ArrowRight size={15} /></Link></div>
       </aside>
     </div>
   </div></div>;
@@ -443,11 +445,44 @@ function DashboardPage() {
 
 function ProfilePage() {
   const { profile, updateProfile, deleteAccount } = usePlatform();
-  const [form, setForm] = useState(() => profile ? { firstName: profile.firstName, lastName: profile.lastName, city: profile.city, ageGroup: profile.ageGroup, interests: profile.interests, skills: profile.skills, availability: profile.availability.join(", "), experience: profile.experience, preferredHours: profile.preferredHours, providerName: profile.providerName || "", providerDescription: profile.providerDescription || "", website: profile.website || "" } : null);
+  const [form, setForm] = useState(() => profile ? { firstName: profile.firstName, lastName: profile.lastName, city: profile.city, ageGroup: profile.ageGroup, interests: profile.interests, skills: profile.skills, availability: profile.availability.join(", "), experience: profile.experience, preferredHours: profile.preferredHours, providerName: profile.providerName || "", providerDescription: profile.providerDescription || "", website: profile.website || "", avatarUrl: profile.avatarUrl || "" } : null);
   const [busy, setBusy] = useState(false);
   const toast = useToast();
   if (!profile || !form) return null;
   const toggle = (key: "interests" | "skills", value: string) => setForm((current) => current ? ({ ...current, [key]: current[key].includes(value) ? current[key].filter((item) => item !== value) : [...current[key], value] }) : current);
+  const handleAvatarFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      toast("Bitte lade ein JPG-, PNG- oder WebP-Bild hoch.", "error");
+      event.target.value = "";
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      toast("Das Profilbild darf maximal 2 MB groß sein.", "error");
+      event.target.value = "";
+      return;
+    }
+    if (supabase) {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+      const path = profile.id + "/" + crypto.randomUUID() + "-" + safeName;
+      const { error } = await supabase.storage.from("profile-avatars").upload(path, file, { upsert: false, contentType: file.type });
+      if (error) { toast("Profilbild-Upload fehlgeschlagen: " + error.message, "error"); return; }
+      const url = supabase.storage.from("profile-avatars").getPublicUrl(path).data.publicUrl;
+      setForm((current) => current ? { ...current, avatarUrl: url } : current);
+      toast("Profilbild hochgeladen. Speichere anschließend deine Änderungen.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setForm((current) => current ? { ...current, avatarUrl: reader.result as string } : current);
+        toast("Profilbild für die lokale Demo geladen. Speichere anschließend deine Änderungen.");
+      }
+    };
+    reader.onerror = () => toast("Profilbild konnte nicht gelesen werden.", "error");
+    reader.readAsDataURL(file);
+  };
   const submit = async (event: FormEvent) => {
     event.preventDefault(); setBusy(true);
     try { await updateProfile({ ...form, availability: form.availability.split(",").map((item) => item.trim()).filter(Boolean), providerName: form.providerName || undefined, providerDescription: form.providerDescription || undefined, website: form.website || undefined }); toast("Dein Profil wurde gespeichert."); }
@@ -459,12 +494,17 @@ function ProfilePage() {
     try { await deleteAccount(); toast("Demo-Konto gelöscht."); window.location.assign("/"); }
     catch (error) { toast(error instanceof Error ? error.message : "Löschen fehlgeschlagen.", "error"); }
   };
-  return <div className="page-wrap"><div className="container narrow-container"><div className="page-intro compact-intro"><div><span className="eyebrow green-eyebrow">Deine Angaben</span><h1>Profil <em>bearbeiten.</em></h1><p>Halte deine Informationen und Interessen auf dem neuesten Stand.</p></div></div>
+  return <div className="page-wrap"><div className="container narrow-container"><div className="page-intro compact-intro"><div><span className="eyebrow green-eyebrow">{t("Deine Angaben")}</span><h1>{t("Profil")} <em>{t("bearbeiten.")}</em></h1><p>{t("Halte deine Informationen und Interessen auf dem neuesten Stand.")}</p></div></div>
     <form className="card-panel listing-form" onSubmit={submit}>
-      <div className="form-section"><span className="form-step">01</span><div className="form-section-content"><h2>Persönliche Angaben</h2><div className="form-two"><label>Vorname<input required value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} /></label><label>Nachname<input required value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} /></label></div><label>E-Mail-Adresse<input value={profile.email} disabled /></label><label>Wohnort<input required value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></label><label>Altersgruppe<select value={form.ageGroup} onChange={(e) => setForm({ ...form, ageGroup: e.target.value })}>{["unter 16","16-17","18-24","25-34","35-49","50+"].map((value) => <option key={value}>{value}</option>)}</select></label></div></div>
-      {profile.role === "volunteer" ? <><div className="form-section"><span className="form-step">02</span><div className="form-section-content"><h2>Interessen & Fähigkeiten</h2><div className="form-choice-group"><strong>Interessen</strong><div className="choice-chips">{["Fußball","Basketball","Kinder und Jugendliche","Nachhilfe","Umweltschutz","Tierschutz","Handwerk","Musik","Veranstaltungen","Soziales","Sport","Bildung"].map((item) => <button type="button" key={item} className={form.interests.includes(item) ? "selected" : ""} onClick={() => toggle("interests", item)}>{form.interests.includes(item) && <Check size={13} />}{item}</button>)}</div></div><div className="form-choice-group"><strong>Fähigkeiten</strong><div className="choice-chips">{["Teamarbeit","Organisation","Kommunikation","Handwerk","Erste Hilfe","Pädagogik","Kreativität"].map((item) => <button type="button" key={item} className={form.skills.includes(item) ? "selected" : ""} onClick={() => toggle("skills", item)}>{form.skills.includes(item) && <Check size={13} />}{item}</button>)}</div></div><label>Erfahrungen<textarea rows={3} value={form.experience} onChange={(e) => setForm({ ...form, experience: e.target.value })} /></label><label>Verfügbarkeit (mit Komma trennen)<input value={form.availability} onChange={(e) => setForm({ ...form, availability: e.target.value })} /></label><label>Maximaler Zeitaufwand pro Woche (Stunden)<input type="number" min="0" max="40" value={form.preferredHours} onChange={(e) => setForm({ ...form, preferredHours: Number(e.target.value) })} /></label></div></div></> : <div className="form-section"><span className="form-step">02</span><div className="form-section-content"><h2>Anbieterprofil</h2><label>Name der Organisation<input value={form.providerName} onChange={(e) => setForm({ ...form, providerName: e.target.value })} /></label><label>Beschreibung<textarea rows={4} value={form.providerDescription} onChange={(e) => setForm({ ...form, providerDescription: e.target.value })} /></label><label>Website<input type="url" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} /></label></div></div>}
-      <div className="form-footer"><p>Deine Profildaten sind nicht öffentlich sichtbar.</p><button className="btn btn-primary" disabled={busy}>{busy ? "Speichert ..." : "Änderungen speichern"} <Check size={17} /></button></div>
-      <div className="danger-zone"><div><strong>Konto löschen</strong><p>Im Demo-Modus werden deine lokalen Profildaten entfernt. Für echte Konten ist eine sichere Löschfunktion erforderlich.</p></div><button className="btn btn-danger-outline" type="button" onClick={remove}>Konto löschen</button></div>
+      <div className="form-section"><span className="form-step">01</span><div className="form-section-content"><h2>{t("Persönliche Angaben")}</h2>
+        <div className="profile-avatar-editor">
+          {form.avatarUrl ? <img className="profile-avatar-preview" src={form.avatarUrl} alt="Profilbild-Vorschau" /> : <div className="profile-avatar-placeholder"><UserRound size={28} /></div>}
+          <div><label>Profilbild hochladen<input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleAvatarFile} /></label><small className="muted">JPG, PNG oder WebP · maximal 2 MB</small></div>
+        </div>
+        <div className="form-two"><label>{t("Vorname")}<input required value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} /></label><label>{t("Nachname")}<input required value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} /></label></div><label>{t("E-Mail-Adresse")}<input value={profile.email} disabled /></label><label>{t("Wohnort")}<input required value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></label><label>{t("Altersgruppe")}<select value={form.ageGroup} onChange={(e) => setForm({ ...form, ageGroup: e.target.value })}>{["unter 16","16-17","18-24","25-34","35-49","50+"].map((value) => <option key={value}>{value}</option>)}</select></label></div></div>
+      {profile.role === "volunteer" ? <><div className="form-section"><span className="form-step">02</span><div className="form-section-content"><h2>{t("Interessen & Fähigkeiten")}</h2><div className="form-choice-group"><strong>{t("Interessen")}</strong><div className="choice-chips">{["Fußball","Basketball","Kinder und Jugendliche","Nachhilfe","Umweltschutz","Tierschutz","Handwerk","Musik","Veranstaltungen","Soziales","Sport","Bildung"].map((item) => <button type="button" key={item} className={form.interests.includes(item) ? "selected" : ""} onClick={() => toggle("interests", item)}>{form.interests.includes(item) && <Check size={13} />}{item}</button>)}</div></div><div className="form-choice-group"><strong>{t("Fähigkeiten")}</strong><div className="choice-chips">{["Teamarbeit","Organisation","Kommunikation","Handwerk","Erste Hilfe","Pädagogik","Kreativität"].map((item) => <button type="button" key={item} className={form.skills.includes(item) ? "selected" : ""} onClick={() => toggle("skills", item)}>{form.skills.includes(item) && <Check size={13} />}{item}</button>)}</div></div><label>{t("Erfahrungen")}<textarea rows={3} value={form.experience} onChange={(e) => setForm({ ...form, experience: e.target.value })} /></label><label>{t("Verfügbarkeit (mit Komma trennen)")}<input value={form.availability} onChange={(e) => setForm({ ...form, availability: e.target.value })} /></label><label>{t("Maximaler Zeitaufwand pro Woche (Stunden)")}<input type="number" min="0" max="40" value={form.preferredHours} onChange={(e) => setForm({ ...form, preferredHours: Number(e.target.value) })} /></label></div></div></> : <div className="form-section"><span className="form-step">02</span><div className="form-section-content"><h2>Anbieterprofil</h2><label>{t("Name der Organisation")}<input value={form.providerName} onChange={(e) => setForm({ ...form, providerName: e.target.value })} /></label><label>{t("Beschreibung")}<textarea rows={4} value={form.providerDescription} onChange={(e) => setForm({ ...form, providerDescription: e.target.value })} /></label><label>{t("Website")}<input type="url" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} /></label></div></div>}
+      <div className="form-footer"><p>{t("Deine Profildaten sind nicht öffentlich sichtbar.")}</p><button className="btn btn-primary" disabled={busy}>{busy ? "Speichert ..." : "Änderungen speichern"} <Check size={17} /></button></div>
+      <div className="danger-zone"><div><strong>{t("Konto löschen")}</strong><p>Im Demo-Modus werden deine lokalen Profildaten entfernt. Für echte Konten ist eine sichere Löschfunktion erforderlich.</p></div><button className="btn btn-danger-outline" type="button" onClick={remove}>{t("Konto löschen")}</button></div>
     </form>
   </div></div>;
 }
@@ -483,14 +523,14 @@ function ApplicationsPage() {
     try { await submitHours(hoursModal!, Number(hours), period, note); toast("Stundenmeldung an den Anbieter gesendet."); setHoursModal(null); setNote(""); }
     catch (error) { toast(error instanceof Error ? error.message : "Stundenmeldung fehlgeschlagen.", "error"); }
   };
-  return <div className="page-wrap"><div className="container narrow-container"><div className="page-intro compact-intro"><div><span className="eyebrow green-eyebrow">Dein Engagement</span><h1>Meine <em>Bewerbungen.</em></h1><p>Behalte den Überblick über deine Anfragen und Einsätze.</p></div></div>
+  return <div className="page-wrap"><div className="container narrow-container"><div className="page-intro compact-intro"><div><span className="eyebrow green-eyebrow">{t("Dein Engagement")}</span><h1>{t("Meine")} <em>{t("Bewerbungen.")}</em></h1><p>{t("Behalte den Überblick über deine Anfragen und Einsätze.")}</p></div></div>
     <div className="application-list">{mine.length ? mine.map((app) => {
       const listing = listings.find((item) => item.id === app.listingId);
       const hoursItem = hoursRequests.find((item) => item.applicationId === app.id);
-      return <div className="application-card" key={app.id}><img src={listing?.image || ""} alt="" /><div className="application-card-content"><div className="application-card-head"><span className="eyebrow">{listing?.category}</span><span className={"status-pill status-" + app.status}>{statusLabel(app.status)}</span></div><h3>{listing?.title || "Angebot"}</h3><p><MapPin size={14} /> {listing?.city || "–"} <span>·</span> {listing?.providerName}</p><small className="muted">Beworben am {dateLabel(app.createdAt)}</small>{app.status === "accepted" && <div className="hours-action">{hoursItem ? <span className={"status-pill status-" + hoursItem.status}>Stunden: {hoursItem.status === "pending" ? "Prüfung ausstehend" : hoursItem.status === "verified" ? "Bestätigt" : "Abgelehnt"}</span> : <button className="btn btn-outline btn-small" onClick={() => setHoursModal(app.id)}>Stunden einreichen <Clock3 size={15} /></button>}</div>}</div><Link to={"/angebot/" + app.listingId} className="icon-btn"><ArrowUpRight size={18} /></Link></div>;
-    }) : <div className="empty-state"><div className="empty-icon"><Send /></div><h3>Hier ist noch Platz für deine erste Bewerbung.</h3><p>Entdecke Angebote und starte dein nächstes Engagement.</p><Link to="/angebote" className="btn btn-primary">Angebote entdecken <ArrowRight size={16} /></Link></div>}</div>
+      return <div className="application-card" key={app.id}><img src={listing?.image || ""} alt="" /><div className="application-card-content"><div className="application-card-head"><span className="eyebrow">{listing?.category}</span><span className={"status-pill status-" + app.status}>{statusLabel(app.status)}</span></div><h3>{listing?.title || "Angebot"}</h3><p><MapPin size={14} /> {listing?.city || "–"} <span>·</span> {listing?.providerName}</p><small className="muted">Beworben am {dateLabel(app.createdAt)}</small>{app.status === "accepted" && <div className="hours-action">{hoursItem ? <span className={"status-pill status-" + hoursItem.status}>Stunden: {hoursItem.status === "pending" ? "Prüfung ausstehend" : hoursItem.status === "verified" ? "Bestätigt" : "Abgelehnt"}</span> : <button className="btn btn-outline btn-small" onClick={() => setHoursModal(app.id)}>{t("Stunden einreichen")} <Clock3 size={15} /></button>}</div>}</div><Link to={"/angebot/" + app.listingId} className="icon-btn"><ArrowUpRight size={18} /></Link></div>;
+    }) : <div className="empty-state"><div className="empty-icon"><Send /></div><h3>Hier ist noch Platz für deine erste Bewerbung.</h3><p>Entdecke Angebote und starte dein nächstes Engagement.</p><Link to="/angebote" className="btn btn-primary">{t("Angebote entdecken")} <ArrowRight size={16} /></Link></div>}</div>
   </div>
-  {hoursModal && <Modal title="Geleistete Stunden einreichen" onClose={() => setHoursModal(null)}><form className="stack-form" onSubmit={submit}><p>Der Anbieter prüft deine Angabe. Erst nach Bestätigung werden Punkte gutgeschrieben.</p><label>Geleistete Stunden<input type="number" min="0.5" max="100" step="0.5" value={hours} onChange={(e) => setHours(e.target.value)} required /></label><label>Zeitraum<input value={period} onChange={(e) => setPeriod(e.target.value)} required /></label><label>Notiz (optional)<textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={500} /></label><button className="btn btn-primary btn-block">Zur Bestätigung senden</button></form></Modal>}
+  {hoursModal && <Modal title="Geleistete Stunden einreichen" onClose={() => setHoursModal(null)}><form className="stack-form" onSubmit={submit}><p>Der Anbieter prüft deine Angabe. Erst nach Bestätigung werden Punkte gutgeschrieben.</p><label>Geleistete Stunden<input type="number" min="0.5" max="100" step="0.5" value={hours} onChange={(e) => setHours(e.target.value)} required /></label><label>{t("Zeitraum")}<input value={period} onChange={(e) => setPeriod(e.target.value)} required /></label><label>Notiz (optional)<textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={500} /></label><button className="btn btn-primary btn-block">Zur Bestätigung senden</button></form></Modal>}
   </div>;
 }
 
@@ -501,7 +541,7 @@ function ProviderPage() {
   const apps = applications.filter((app) => app.providerId === profile?.id);
   const pendingHours = hoursRequests.filter((item) => item.providerId === profile?.id && item.status === "pending");
   const run = async (fn: () => Promise<void>, success: string) => { try { await fn(); toast(success); } catch (error) { toast(error instanceof Error ? error.message : "Aktion fehlgeschlagen.", "error"); } };
-  return <div className="page-wrap"><div className="container"><div className="page-intro"><div><span className="eyebrow green-eyebrow">Dein Verwaltungsbereich</span><h1>Anbieter-<em>Dashboard.</em></h1><p>Verwalte deine Inserate, Bewerbungen und Stundenbestätigungen.</p></div><Link to="/anbieten" className="btn btn-primary"><Plus size={17} /> Neues Angebot</Link></div>
+  return <div className="page-wrap"><div className="container"><div className="page-intro"><div><span className="eyebrow green-eyebrow">{t("Dein Verwaltungsbereich")}</span><h1>{t("Anbieter-")}<em>{t("Dashboard.")}</em></h1><p>{t("Verwalte deine Inserate, Bewerbungen und Stundenbestätigungen.")}</p></div><Link to="/anbieten" className="btn btn-primary"><Plus size={17} /> {t("Neues Angebot")}</Link></div>
     <div className="stats-grid provider-stats"><div className="stat-card"><div className="stat-icon"><Eye /></div><span>Aufrufe deiner Inserate</span><strong>{mine.reduce((sum, item) => sum + item.views, 0)}</strong></div><div className="stat-card"><div className="stat-icon"><Send /></div><span>Bewerbungen</span><strong>{apps.length}</strong></div><div className="stat-card"><div className="stat-icon"><CheckCircle2 /></div><span>Angenommen</span><strong>{apps.filter((item) => item.status === "accepted" || item.status === "completed").length}</strong></div><div className="stat-card"><div className="stat-icon"><Clock3 /></div><span>Offene Stundenanfragen</span><strong>{pendingHours.length}</strong></div></div>
     <section className="dashboard-block"><SectionHeading title="Deine Inserate" description="Aktiviere, pausiere oder markiere deine Angebote als besetzt." /><div className="provider-list">{mine.map((listing) => <div className="provider-list-item" key={listing.id}><img src={listing.image} alt="" /><div className="provider-list-info"><strong>{listing.title}</strong><span>{listing.city} · {listing.views} Aufrufe · {applications.filter((app) => app.listingId === listing.id).length} Bewerbungen</span><span className={"status-pill " + (listing.status === "active" ? "status-accepted" : "status-neutral")}>{listing.status === "active" ? "Aktiv" : listing.status === "paused" ? "Pausiert" : listing.status === "filled" ? "Besetzt" : "Entfernt"}</span></div><div className="provider-list-actions"><button title="Pausieren / aktivieren" className="icon-btn" onClick={() => run(() => updateListing(listing.id, { status: listing.status === "active" ? "paused" : "active" }), "Angebotsstatus geändert.")}>{listing.status === "active" ? <Pause size={17} /> : <Play size={17} />}</button><button title="Als besetzt markieren" className="icon-btn" onClick={() => run(() => updateListing(listing.id, { status: "filled" }), "Angebot als besetzt markiert.")}><CheckCircle2 size={17} /></button><Link className="icon-btn" to={"/angebot/" + listing.id}><ArrowUpRight size={17} /></Link></div></div>)}{!mine.length && <EmptyInline text="Du hast noch keine Angebote veröffentlicht." />}</div></section>
     <section className="dashboard-block"><SectionHeading title="Eingegangene Bewerbungen" description="Sieh dir Nachrichten an und verwalte den Bewerbungsstatus." /><div className="provider-app-list">{apps.map((app) => { const listing = listings.find((item) => item.id === app.listingId); return <div className="provider-app-card" key={app.id}><div className="provider-app-heading"><div className="applicant-avatar">{app.applicantName.slice(0,1)}</div><div><strong>{app.applicantName}</strong><span>{listing?.title || "Angebot"} · {dateLabel(app.createdAt)}</span></div><span className={"status-pill status-" + app.status}>{statusLabel(app.status)}</span></div><p className="applicant-message">„{app.message}“</p>{app.status === "pending" && <div className="provider-app-actions"><button className="btn btn-outline btn-small" onClick={() => run(() => setApplicationStatus(app.id, "rejected"), "Bewerbung abgelehnt.")}>Ablehnen</button><button className="btn btn-primary btn-small" onClick={() => run(() => setApplicationStatus(app.id, "accepted"), "Bewerbung angenommen.")}>Annehmen <Check size={15} /></button></div>}</div>; })}{!apps.length && <EmptyInline text="Noch keine Bewerbungen eingegangen." />}</div></section>
@@ -514,8 +554,8 @@ function PointsPage() {
   if (!profile) return null;
   const verified = hoursRequests.filter((item) => item.userId === profile.id && item.status === "verified");
   const total = verified.reduce((sum, item) => sum + item.hours, 0);
-  return <div className="page-wrap"><div className="container narrow-container"><div className="page-intro compact-intro"><div><span className="eyebrow green-eyebrow">Dein Engagement zählt</span><h1>Meine <em>Punkte.</em></h1><p>Jede bestätigte Stunde zählt als ein Punkt. Nur bestätigte Stunden fließen in deinen Nachweis ein.</p></div></div>
-    <div className="points-hero"><div className="points-hero-icon"><Award size={32} /></div><span>Dein bestätigtes Engagement</span><strong>{total.toLocaleString("de-DE")} <small>Punkte</small></strong><div className="points-hero-foot"><span><Clock3 size={15} /> {total.toLocaleString("de-DE")} Stunden bestätigt</span><span><BadgeCheck size={15} /> {verified.length} Bestätigungen</span></div></div>
+  return <div className="page-wrap"><div className="container narrow-container"><div className="page-intro compact-intro"><div><span className="eyebrow green-eyebrow">Dein Engagement zählt</span><h1>{t("Meine")} <em>Punkte.</em></h1><p>Jede bestätigte Stunde zählt als ein Punkt. Nur bestätigte Stunden fließen in deinen Nachweis ein.</p></div></div>
+    <div className="points-hero"><div className="points-hero-icon"><Award size={32} /></div><span>{t("Dein bestätigtes Engagement")}</span><strong>{total.toLocaleString("de-DE")} <small>{t("Punkte")}</small></strong><div className="points-hero-foot"><span><Clock3 size={15} /> {total.toLocaleString("de-DE")} Stunden bestätigt</span><span><BadgeCheck size={15} /> {verified.length} Bestätigungen</span></div></div>
     <SectionHeading title="Punkteverlauf" description="Eine Übersicht aller vom Anbieter bestätigten Stunden." />
     <div className="points-history">{verified.length ? verified.map((item) => <div className="points-row" key={item.id}><div className="points-row-icon"><CheckCircle2 /></div><div><strong>{listings.find((listing) => listing.id === item.listingId)?.title || "Ehrenamtliche Tätigkeit"}</strong><span>{item.period} · bestätigt am {dateLabel(item.verifiedAt || item.createdAt)}</span></div><strong className="points-earned">+{item.hours} Punkte</strong></div>) : <div className="empty-state"><div className="empty-icon"><Award /></div><h3>Dein Punktestand startet hier.</h3><p>Reiche nach einem angenommenen Einsatz deine geleisteten Stunden ein. Der Anbieter bestätigt sie anschließend.</p><Link className="btn btn-outline" to="/angebote">Ehrenamt entdecken</Link></div>}</div>
     <div className="notice-box"><ShieldCheck size={20} /><p><strong>Fair und nachvollziehbar:</strong> Du kannst dir selbst keine Punkte geben. Erst wenn der jeweilige Anbieter deine Stunden bestätigt, werden sie deinem Konto gutgeschrieben.</p></div>
@@ -558,7 +598,7 @@ function CertificatesPage() {
     doc.save("ehrenamtsnachweis-mitwirklich.pdf");
     toast("Dein PDF-Nachweis wurde erstellt.");
   };
-  return <div className="page-wrap"><div className="container narrow-container"><div className="page-intro compact-intro"><div><span className="eyebrow green-eyebrow">Dein Engagement auf Papier</span><h1>Meine <em>Zertifikate.</em></h1><p>Erstelle einen persönlichen PDF-Nachweis deiner bestätigten Tätigkeiten.</p></div></div>
+  return <div className="page-wrap"><div className="container narrow-container"><div className="page-intro compact-intro"><div><span className="eyebrow green-eyebrow">Dein Engagement auf Papier</span><h1>{t("Meine")} <em>{t("Zertifikate.")}</em></h1><p>Erstelle einen persönlichen PDF-Nachweis deiner bestätigten Tätigkeiten.</p></div></div>
     <div className="certificate-preview"><div className="certificate-top"><span className="brand-mark"><HeartHandshake /></span><span>KLEINAMT ZEIGEN · ENGAGEMENT-NACHWEIS</span></div><div className="certificate-content"><span className="eyebrow green-eyebrow">Persönlicher Nachweis</span><h2>Engagement,<br /><em>das zählt.</em></h2><p>Dieser Nachweis dokumentiert die auf der Plattform bestätigten ehrenamtlichen Tätigkeiten von</p><strong className="certificate-name">{displayName(profile)}</strong><div className="certificate-stats"><div><strong>{hours}</strong><span>Stunden bestätigt</span></div><div><strong>{hours}</strong><span>Punkte gesammelt</span></div><div><strong>{verified.length}</strong><span>Tätigkeiten</span></div></div><span className="certificate-date">Ausgestellt am {new Date().toLocaleDateString("de-DE")}</span></div><div className="certificate-bottom"><span>mitwirklichzeigen.de · Plattform-Nachweis</span><ShieldCheck size={19} /></div></div>
     <button className="btn btn-primary btn-block certificate-download" onClick={createPdf} disabled={!verified.length}><FileDown size={18} /> PDF-Zertifikat erstellen</button>
     <p className="legal-footnote">Hinweis: Dieser von der Plattform erzeugte Tätigkeitsnachweis dokumentiert bestätigte Angaben. Er ist kein staatlich anerkannter Abschluss, amtliches Zeugnis oder Ersatz für eine offizielle Bescheinigung des jeweiligen Trägers.</p>
@@ -569,7 +609,7 @@ function AdminPage() {
   const { listings, reports, updateListing } = usePlatform();
   const toast = useToast();
   const run = async (id: string) => { try { await updateListing(id, { status: "removed" }); toast("Angebot entfernt."); } catch (error) { toast(error instanceof Error ? error.message : "Aktion fehlgeschlagen.", "error"); } };
-  return <div className="page-wrap"><div className="container"><div className="page-intro"><div><span className="eyebrow green-eyebrow">Plattformverwaltung</span><h1>Admin-<em>Bereich.</em></h1><p>Prüfe gemeldete Inhalte und verwalte veröffentlichte Angebote.</p></div><span className="admin-access-tag"><ShieldCheck size={16} /> Administratorzugang</span></div>
+  return <div className="page-wrap"><div className="container"><div className="page-intro"><div><span className="eyebrow green-eyebrow">{t("Plattformverwaltung")}</span><h1>{t("Admin-")}<em>{t("Bereich.")}</em></h1><p>Prüfe gemeldete Inhalte und verwalte veröffentlichte Angebote.</p></div><span className="admin-access-tag"><ShieldCheck size={16} /> Administratorzugang</span></div>
     <div className="stats-grid"><div className="stat-card"><div className="stat-icon"><BriefcaseBusiness /></div><span>Angebote</span><strong>{listings.length}</strong></div><div className="stat-card"><div className="stat-icon"><AlertTriangle /></div><span>Offene Meldungen</span><strong>{reports.filter((r) => r.status === "open").length}</strong></div><div className="stat-card"><div className="stat-icon"><Eye /></div><span>Aktive Inserate</span><strong>{listings.filter((l) => l.status === "active").length}</strong></div></div>
     <section className="dashboard-block"><SectionHeading title="Gemeldete Inhalte" /><div className="provider-app-list">{reports.map((report) => <div className="provider-app-card" key={report.id}><strong>{listings.find((l) => l.id === report.listingId)?.title || "Angebot"}</strong><p>{report.reason}</p><small>{dateLabel(report.createdAt)}</small></div>)}{!reports.length && <EmptyInline text="Aktuell liegen keine Meldungen vor." />}</div></section>
     <section className="dashboard-block"><SectionHeading title="Alle Inserate" /><div className="provider-list">{listings.filter((l) => !l.demo).map((listing) => <div className="provider-list-item" key={listing.id}><img src={listing.image} alt="" /><div className="provider-list-info"><strong>{listing.title}</strong><span>{listing.providerName} · {listing.city}</span></div><button className="btn btn-danger-outline btn-small" onClick={() => run(listing.id)}>Entfernen</button></div>)}{!listings.some((l) => !l.demo) && <EmptyInline text="Aktuell keine echten Inserate in der Datenbank." />}</div></section>
@@ -577,7 +617,7 @@ function AdminPage() {
 }
 
 function InfoPage() {
-  return <div className="page-wrap"><div className="container narrow-container"><div className="page-intro compact-intro"><div><span className="eyebrow green-eyebrow">Über die Plattform</span><h1>So funktioniert's <em>– Schritt für Schritt.</em></h1><p>Mitwirklich verbindet Menschen, die sich engagieren möchten, mit Vereinen, Initiativen und sozialen Projekten.</p></div></div>
+  return <div className="page-wrap"><div className="container narrow-container"><div className="page-intro compact-intro"><div><span className="eyebrow green-eyebrow">{t("Über die Plattform")}</span><h1>{t("So funktioniert's")} <em>– Schritt für Schritt.</em></h1><p>Mitwirklich verbindet Menschen, die sich engagieren möchten, mit Vereinen, Initiativen und sozialen Projekten.</p></div></div>
     <div className="info-step-list"><div><span>01</span><div><h2>Finde dein Ehrenamt</h2><p>Durchsuche Angebote nach Ort, Kategorie, Fähigkeiten und Zeitaufwand. Mit einem Profil erhältst du Empfehlungen, die zu deinen Interessen passen.</p></div></div><div><span>02</span><div><h2>Bewirb dich direkt</h2><p>Schicke eine kurze Nachricht an den Anbieter. Deine privaten Kontaktdaten werden nicht öffentlich angezeigt. Der Anbieter kann deine Bewerbung annehmen oder ablehnen.</p></div></div><div><span>03</span><div><h2>Engagiere dich vor Ort</h2><p>Stimme die Details direkt mit der Organisation ab. Gerade bei Minderjährigen sind geeignete Begleitung, Aufsicht und Schutzregeln des Trägers wichtig.</p></div></div><div><span>04</span><div><h2>Stunden bestätigen lassen</h2><p>Nach deinem Einsatz trägst du die geleisteten Stunden ein. Der Anbieter überprüft deine Meldung. Erst danach erhältst du Punkte.</p></div></div><div><span>05</span><div><h2>Mach deinen Einsatz sichtbar</h2><p>Exportiere deine bestätigten Tätigkeiten als PDF-Nachweis. Das Dokument ist ein Plattform-Nachweis und kein amtliches Zeugnis.</p></div></div></div>
     <div className="notice-box"><ShieldCheck size={20} /><p><strong>Sicher engagieren:</strong> Vereinbare erste Treffen über den verantwortlichen Träger, teile keine sensiblen Daten öffentlich und melde problematische Angebote. Minderjährige sollten nur in altersgerechten, beaufsichtigten Rahmen teilnehmen.</p></div>
     <div className="center-action"><Link to="/registrieren" className="btn btn-primary">Jetzt starten <ArrowRight size={17} /></Link></div>
@@ -611,8 +651,8 @@ function Modal({ title, children, onClose }: { title: string; children: React.Re
 function EmptyInline({ text }: { text: string }) { return <div className="empty-inline"><CircleHelp size={18} /><span>{text}</span></div>; }
 function statusLabel(status: string) { return ({ pending: "Ausstehend", accepted: "Angenommen", rejected: "Abgelehnt", completed: "Abgeschlossen" } as Record<string, string>)[status] || status; }
 
-function NotFound() { return <div className="page-wrap"><div className="container"><div className="empty-state"><h1>Diese Seite gibt es nicht.</h1><Link to="/" className="btn btn-primary">Zur Startseite</Link></div></div></div>; }
+function NotFound() { return <div className="page-wrap"><div className="container"><div className="empty-state"><h1>{t("Diese Seite gibt es nicht.")}</h1><Link to="/" className="btn btn-primary">{t("Zur Startseite")}</Link></div></div></div>; }
 
 export default function App() {
-  return <PlatformProvider><ToastProvider><AppFrame /></ToastProvider></PlatformProvider>;
+  return <LanguageProvider><PlatformProvider><ToastProvider><AppFrame /></ToastProvider></PlatformProvider></LanguageProvider>;
 }
