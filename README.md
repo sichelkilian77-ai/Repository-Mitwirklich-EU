@@ -68,7 +68,7 @@ Wenn VITE_SUPABASE_URL und VITE_SUPABASE_ANON_KEY leer sind, startet die Anwendu
 3. Im Demo-Modus kannst du dich anschließend mit den eingegebenen Zugangsdaten anmelden. Es wird keine E-Mail versendet und kein Passwort an einen Server übertragen.
 4. Ein Anbieter-Konto kann Angebote erstellen, Bewerbungen annehmen/ablehnen und Stundenmeldungen bestätigen.
 5. Als engagierte Person kannst du dich bewerben, nach Annahme Stunden einreichen und nach Anbieterbestätigung Punkte sammeln.
-6. Die Daten bleiben im localStorage dieses Browsers. „Demo“ gekennzeichnete Datensätze sind keine echten Einsätze und keine verifizierten Tätigkeiten.
+6. Die Daten bleiben im localStorage dieses Browsers. Ein Abmelden löscht keine Demo-Inserate mehr; andere Demo-Konten desselben Browsers können aktive Inserate sehen. Der Demo-Modus synchronisiert Daten nicht zwischen verschiedenen Geräten oder Browsern. „Demo“ gekennzeichnete Datensätze sind keine echten Einsätze und keine verifizierten Tätigkeiten.
 
 Vorgefertigte Demo-Konten (im Demo-Modus ist jedes Passwort ausreichend):
 
@@ -89,9 +89,9 @@ Die Registrierung erzeugt Volunteer- oder Provider-Konten. Ein Admin-Konto wird 
 ## Supabase-Einrichtung
 
 1. Erstelle ein neues Supabase-Projekt.
-2. Öffne SQL Editor und führe die Migrationen in dieser Reihenfolge aus: `0001_init.sql`, `0002_security_hardening.sql` und `0003_profile_avatars_and_member_listings.sql`.
+2. Öffne SQL Editor und führe die Migrationen in dieser Reihenfolge aus: `0001_init.sql`, `0002_security_hardening.sql`, `0003_profile_avatars_and_member_listings.sql` und `0004_public_listings_read_policy.sql`.
 
-Die dritte Migration ergänzt Profilbild-Uploads (Supabase-Storage-Bucket `profile-avatars`) und erlaubt auch Volunteer-Konten, eigene Ehrenamtspositionen zu veröffentlichen. Ohne diese Migration funktionieren diese beiden Supabase-Funktionen nicht.
+Die dritte Migration ergänzt Profilbild-Uploads (Supabase-Storage-Bucket `profile-avatars`) und erlaubt auch Volunteer-Konten, eigene Ehrenamtspositionen zu veröffentlichen. Ohne diese Migration funktionieren diese beiden Supabase-Funktionen nicht. Die vierte Migration stellt sicher, dass aktive Inserate für alle Besucher und angemeldeten Mitglieder sichtbar sind.
 3. Kopiere .env.example nach .env.local.
 4. Trage Projekt-URL und den öffentlichen anon/publishable Key ein:
 
