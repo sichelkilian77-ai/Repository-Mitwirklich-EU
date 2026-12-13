@@ -237,6 +237,8 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
     let active = true;
     const loadForSession = async (session: { user: { id: string } } | null) => {
       if (!session) {
+        setData((current) => ({ ...current, profile: null }));
+        localStorage.removeItem(USER_KEY);
         try { await loadPublicListings(); } catch (error) { console.error("Öffentliche Angebote konnten nicht geladen werden:", error); }
         return;
       }
