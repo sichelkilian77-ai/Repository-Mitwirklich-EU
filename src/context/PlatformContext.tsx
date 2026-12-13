@@ -159,7 +159,7 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
   const loadPublicListings = useCallback(async () => {
     const client = supabase;
     if (!client) return;
-    const { data: rows, error } = await client.from("listings").select("*").eq("status", "active").order("created_at", { ascending: false });
+    const { data: rows, error } = await client.from("listings").select("*").order("created_at", { ascending: false });
     if (error) throw error;
     const remoteListings = (rows ?? []).map((row: any) => listingFromRow({
       ...row, provider_name: row.provider_name || "Anbieter"
@@ -171,6 +171,21 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
       setData((current) => ({ ...current, reviews: reviewRows.map((row: any) => reviewFromRow(row)) }));
     }
   }, []);
+
+  useEffect(() => {
+    const client = supabase;
+    if (!client) return;
+    // Keep an already-open browser in sync with listings and incoming applications.
+    // RLS determines which rows each account is allowed to see.
+    const timer = window.setInterval(() => {
+      if (data.profile) {
+        void loadRemote(data.profile).catch((error) => console.error("Cloud-Daten konnten nicht aktualisiert werden:", error));
+      } else {
+        void loadPublicListings().catch((error) => console.error("Öffentliche Angebote konnten nicht aktualisiert werden:", error));
+      }
+    }, 15000);
+    return () => window.clearInterval(timer);
+  }, [data.profile, loadPublicListings, loadRemote]);
 
   const loadRemote = useCallback(async (profile: UserProfile) => {
     const client = supabase;
