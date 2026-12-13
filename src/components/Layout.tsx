@@ -7,7 +7,7 @@ import { useToast } from "./Toast";
 import { useLanguage, type Language, t } from "../i18n";
 
 export function Header() {
-  const { profile, signOut } = usePlatform();
+  const { profile, signOut, mode } = usePlatform();
   const { language, setLanguage, names } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -33,6 +33,7 @@ export function Header() {
         {profile && <NavLink className="mobile-only-link" to="/dashboard" onClick={() => setMobileOpen(false)}>{t("Mein Dashboard")}</NavLink>}
       </nav>
       <div className="header-actions">
+        <span className={"sync-mode " + (mode === "supabase" ? "sync-mode-cloud" : "sync-mode-demo")} title={mode === "supabase" ? "Supabase ist in dieser Version konfiguriert." : "Demo-Daten werden nur in diesem Browser gespeichert."}>{mode === "supabase" ? "Supabase" : "Lokal (Demo)"}</span>
         <select
           className="language-select"
           value={language}
