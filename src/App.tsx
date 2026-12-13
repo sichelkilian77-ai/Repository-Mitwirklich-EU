@@ -620,10 +620,16 @@ function ReviewComposer({ application, listing }: { application: Application; li
 
 function ReviewsPage() {
   const { reviews } = usePlatform();
+  const [query, setQuery] = useState("");
+  const filteredReviews = reviews.filter((review) =>
+    [review.revieweeName, review.reviewerName, review.listingTitle, review.comment]
+      .some((value) => value.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
+  );
   const average = reviews.length ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length : 0;
   return <div className="page-wrap"><div className="container narrow-container"><div className="page-intro compact-intro"><div><span className="eyebrow green-eyebrow">Transparenz</span><h1>Bewertungs-<em>feed.</em></h1><p>Erfahrungen zu abgeschlossenen Einsätzen und zur Zuverlässigkeit der Beteiligten.</p></div></div>
     <div className="stats-grid"><div className="stat-card"><div className="stat-icon"><Star /></div><span>Durchschnitt</span><strong>{reviews.length ? average.toFixed(1) + " / 5" : "–"}</strong></div><div className="stat-card"><div className="stat-icon"><ClipboardCheck /></div><span>Bewertungen</span><strong>{reviews.length}</strong></div></div>
-    <div className="review-feed">{reviews.map((review) => <article className="review-card" key={review.id}><div className="review-card-head"><strong>{review.revieweeName}</strong><span className="review-stars">{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</span></div><small>{review.listingTitle} · bewertet von {review.reviewerName} · {dateLabel(review.createdAt)}</small>{review.comment ? <p>{review.comment}</p> : <p className="muted">Ohne Kommentar bewertet.</p>}</article>)}{!reviews.length && <div className="empty-state"><div className="empty-icon"><Star /></div><h3>Noch keine Bewertungen</h3><p>Nach abgeschlossenen Einsätzen können sich Bewerber und Anbieter gegenseitig bewerten.</p></div>}</div>
+    <label className="review-search">Nach Angebot oder Person suchen<input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="z. B. SV West oder Jugendtraining ..." /></label>
+    <div className="review-feed">{filteredReviews.map((review) => <article className="review-card" key={review.id}><div className="review-card-head"><strong>{review.revieweeName}</strong><span className="review-stars">{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</span></div><small>{review.listingTitle} · bewertet von {review.reviewerName} · {dateLabel(review.createdAt)}</small>{review.comment ? <p>{review.comment}</p> : <p className="muted">Ohne Kommentar bewertet.</p>}</article>)}{!filteredReviews.length && <div className="empty-state"><div className="empty-icon"><Star /></div><h3>{reviews.length ? "Keine passenden Bewertungen" : "Noch keine Bewertungen"}</h3><p>{reviews.length ? "Ändere den Suchbegriff." : "Nach abgeschlossenen Einsätzen können sich Bewerber und Anbieter gegenseitig bewerten."}</p></div>}</div>
   </div></div>;
 }
 
