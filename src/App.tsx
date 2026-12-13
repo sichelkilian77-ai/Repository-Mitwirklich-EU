@@ -61,7 +61,7 @@ function AppFrame() {
 
 function SectionHeading({ eyebrow, title, description, action }: { eyebrow?: string; title: string; description?: string; action?: React.ReactNode }) {
   return <div className="section-heading">
-    <div>{eyebrow && <span className="eyebrow green-eyebrow">{eyebrow}</span>}<h2>{title}</h2>{description && <p>{description}</p>}</div>
+    <div>{eyebrow && <span className="eyebrow green-eyebrow">{t(eyebrow)}</span>}<h2>{t(title)}</h2>{description && <p>{t(description)}</p>}</div>
     {action}
   </div>;
 }
@@ -597,7 +597,7 @@ function CertificatesPage() {
     doc.setDrawColor(220, 229, 232); doc.line(18, 272, 192, 272);
     doc.setFont("helvetica", "normal"); doc.setFontSize(8);
     const certificateId = "KZ-" + crypto.randomUUID().slice(0, 8).toUpperCase();
-    doc.text("Ausgestellt am " + new Date().toLocaleDateString("de-DE") + " · Zertifikats-ID: " + certificateId, 18, 281);
+    doc.text("Ausgestellt am " + new Date().toLocaleDateString(currentLocale()) + " · Zertifikats-ID: " + certificateId, 18, 281);
     doc.text("Plattform-Nachweis. Kein staatlich anerkannter Abschluss oder amtliches Zeugnis.", 18, 287);
     doc.save("ehrenamtsnachweis-mitwirklich.pdf");
     toast("Dein PDF-Nachweis wurde erstellt.");
