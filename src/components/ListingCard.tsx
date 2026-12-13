@@ -7,7 +7,7 @@ export function ListingCard({ listing, matchScore, compact = false }: { listing:
   return <article className={`listing-card ${compact ? "listing-card-compact" : ""}`}>
     <Link to={`/angebot/${listing.id}`} className="listing-photo-link" aria-label={listing.title}>
       <img className="listing-photo" src={listing.image || "https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1200&q=80"} alt="" loading="lazy" />
-      <span className="photo-tag">{listing.category}</span>
+      <span className="photo-tag">{t(listing.category)}</span>
       {listing.demo && <span className="demo-tag">{t("Demo")}</span>}
       {typeof matchScore === "number" && <span className="match-tag">{matchScore}% Match</span>}
     </Link>
