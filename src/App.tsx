@@ -34,7 +34,9 @@ function Guard({ children, roles }: { children: React.ReactNode; roles?: Role[] 
 
 function AppFrame() {
   useLanguage();
-  return <Routes>
+  return <>
+    <Header />
+    <Routes>
     <Route path="/" element={<HomePage />} />
     <Route path="/angebote" element={<DiscoverPage />} />
     <Route path="/angebot/:id" element={<DetailPage />} />
@@ -52,7 +54,9 @@ function AppFrame() {
     <Route path="/datenschutz" element={<LegalPage kind="privacy" />} />
     <Route path="/impressum" element={<LegalPage kind="imprint" />} />
     <Route path="*" element={<NotFound />} />
-  </Routes>;
+    </Routes>
+    <Footer />
+  </>;
 }
 
 function SectionHeading({ eyebrow, title, description, action }: { eyebrow?: string; title: string; description?: string; action?: React.ReactNode }) {
