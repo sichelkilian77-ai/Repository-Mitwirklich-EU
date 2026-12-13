@@ -287,7 +287,6 @@ const entries: Record<string, [string, string, string, string]> = {
   "Meine Inserate": ["My listings", "Mes annonces", "I miei annunci", "Mis ofertas"],
   "Aufrufe deiner Inserate": ["Views of your listings", "Vues de tes annonces", "Visualizzazioni dei tuoi annunci", "Visitas a tus ofertas"],
   "Bewerbungen": ["Applications", "Candidatures", "Candidature", "Solicitudes"],
-  "Angenommen": ["Accepted", "Acceptées", "Accettate", "Aceptadas"],
   "Offene Stundenanfragen": ["Pending hour confirmations", "Demandes d'heures en attente", "Richieste di ore in sospeso", "Solicitudes de horas pendientes"],
   "Aktiv": ["Active", "Active", "Attivo", "Activa"],
   "Pausiert": ["Paused", "En pause", "In pausa", "En pausa"],
@@ -314,7 +313,156 @@ const entries: Record<string, [string, string, string, string]> = {
   "Stunden bestätigen lassen": ["Get your hours confirmed", "Faire confirmer tes heures", "Fai confermare le tue ore", "Confirma tus horas"],
   "Mach deinen Einsatz sichtbar": ["Make your contribution visible", "Rends ton engagement visible", "Rendi visibile il tuo impegno", "Haz visible tu contribución"],
   "Sicher engagieren:": ["Volunteer safely:", "S'engager en toute sécurité :", "Impegnarsi in sicurezza:", "Participa de forma segura:"],
-  "Jetzt starten": ["Get started", "Commencer", "Inizia ora", "Empezar ahora"]
+  "Jetzt starten": ["Get started", "Commencer", "Inizia ora", "Empezar ahora"],
+  "Herz fürs Ehrenamt": ["A heart for volunteering", "Le cœur du bénévolat", "Il cuore del volontariato", "Corazón por el voluntariado"],
+  "Finde dein Ehrenamt": ["Find your volunteering role", "Trouve ta mission bénévole", "Trova la tua attività di volontariato", "Encuentra tu puesto de voluntariado"],
+  "Entdecke Angebote, die zu deinen Interessen, Fähigkeiten und deiner Zeit passen.": ["Discover opportunities that fit your interests, skills and availability.", "Découvre des missions adaptées à tes intérêts, tes compétences et tes disponibilités.", "Scopri opportunità adatte ai tuoi interessi, competenze e disponibilità.", "Descubre oportunidades que se ajusten a tus intereses, habilidades y disponibilidad."],
+  "Engagiere dich": ["Get involved", "Engage-toi", "Partecipa", "Implícate"],
+  "Bewirb dich mit einer kurzen Nachricht und lerne den Anbieter kennen.": ["Apply with a short message and get to know the publisher.", "Postule avec un court message et fais connaissance avec l'organisateur.", "Candidati con un breve messaggio e conosci l'organizzatore.", "Solicita el puesto con un breve mensaje y conoce a la organización."],
+  "Mach es sichtbar": ["Make it visible", "Rends-le visible", "Rendilo visibile", "Hazlo visible"],
+  "Lass deine Stunden bestätigen und sammle Punkte für deinen Nachweis.": ["Get your hours confirmed and collect points for your record.", "Fais confirmer tes heures et cumule des points pour ton attestation.", "Fai confermare le tue ore e accumula punti per il tuo attestato.", "Confirma tus horas y acumula puntos para tu certificado."],
+  "Erreiche Menschen, die sich engagieren wollen. Erstelle kostenlos ein Angebot und finde Unterstützung für dein Projekt.": [
+    "Reach people who want to get involved. Publish a free opportunity and find support for your project.",
+    "Atteins des personnes qui souhaitent s'engager. Publie gratuitement une mission et trouve de l'aide pour ton projet.",
+    "Raggiungi persone che vogliono impegnarsi. Pubblica gratuitamente un'opportunità e trova supporto per il tuo progetto.",
+    "Llega a personas que quieren colaborar. Publica una oportunidad gratis y encuentra apoyo para tu proyecto."
+  ],
+  "Filter zurücksetzen": ["Clear filters", "Effacer les filtres", "Azzera filtri", "Borrar filtros"],
+  "Demo-Angebot": ["Demo listing", "Mission de démonstration", "Annuncio demo", "Oferta de demostración"],
+  "Ist dir etwas aufgefallen?": ["Notice something?", "Tu as remarqué quelque chose ?", "Hai notato qualcosa?", "¿Has observado algo?"],
+  "Anbieter": ["Publisher", "Organisateur", "Organizzatore", "Organización"],
+  "Du hast dich bereits beworben": ["You have already applied", "Tu as déjà postulé", "Ti sei già candidato", "Ya has presentado tu solicitud"],
+  "Bewerbung ansehen": ["View application", "Voir la candidature", "Visualizza candidatura", "Ver solicitud"],
+  "Das ist dein eigenes Angebot.": ["This is your own listing.", "C'est ta propre annonce.", "Questo è il tuo annuncio.", "Esta es tu propia oferta."],
+  "Die Kontaktaufnahme läuft zunächst über deine Bewerbung. Weitere Informationen erhältst du nach der Rückmeldung.": [
+    "Initial contact takes place through your application. You'll receive more information after a response.",
+    "Le premier contact passe par ta candidature. Tu recevras plus d'informations après la réponse.",
+    "Il primo contatto avviene tramite la candidatura. Riceverai ulteriori informazioni dopo la risposta.",
+    "El primer contacto se realiza mediante tu solicitud. Recibirás más información tras la respuesta."
+  ],
+  "Deine Nachricht": ["Your message", "Ton message", "Il tuo messaggio", "Tu mensaje"],
+  "Deine Bewerbung ist nur für den Anbieter sichtbar.": ["Only the publisher can see your application.", "Seul l'organisateur peut voir ta candidature.", "Solo l'organizzatore può vedere la tua candidatura.", "Solo la organización puede ver tu solicitud."],
+  "Beschreibe kurz, warum dieses Angebot überprüft werden sollte.": ["Briefly explain why this listing should be reviewed.", "Explique brièvement pourquoi cette annonce doit être examinée.", "Spiega brevemente perché questo annuncio dovrebbe essere verificato.", "Explica brevemente por qué debería revisarse esta oferta."],
+  "Grund der Meldung": ["Reason for report", "Motif du signalement", "Motivo della segnalazione", "Motivo de la denuncia"],
+  "Meldung absenden": ["Submit report", "Envoyer le signalement", "Invia segnalazione", "Enviar denuncia"],
+  "Es war noch nie so einfach, mein Engagement mit meinem Alltag zu verbinden.": [
+    "It has never been easier to fit volunteering into my everyday life.",
+    "Il n'a jamais été aussi simple d'intégrer le bénévolat à mon quotidien.",
+    "Non è mai stato così facile conciliare il volontariato con la vita quotidiana.",
+    "Nunca había sido tan fácil compaginar el voluntariado con mi día a día."
+  ],
+  "Demo-Nutzerin": ["Demo user", "Utilisatrice de démonstration", "Utente demo", "Usuaria de demostración"],
+  "Unter 16": ["Under 16", "Moins de 16 ans", "Meno di 16", "Menos de 16"],
+  "16–17 Jahre": ["16–17 years", "16–17 ans", "16–17 anni", "16–17 años"],
+  "18–24 Jahre": ["18–24 years", "18–24 ans", "18–24 anni", "18–24 años"],
+  "25–34 Jahre": ["25–34 years", "25–34 ans", "25–34 anni", "25–34 años"],
+  "35–49 Jahre": ["35–49 years", "35–49 ans", "35–49 anni", "35–49 años"],
+  "50+ Jahre": ["50+ years", "50 ans et plus", "50+ anni", "50+ años"],
+  "Minderjährige sollten nur altersgerechte Angebote mit klarer Aufsicht und Schutzregeln des verantwortlichen Trägers nutzen. Die Plattform ersetzt keine erforderliche Einwilligung oder Betreuung.": [
+    "Minors should only take part in age-appropriate activities with clear supervision and safeguarding rules set by the responsible organisation. The platform does not replace any required consent or supervision.",
+    "Les mineurs ne devraient participer qu'à des activités adaptées à leur âge, avec une supervision claire et des règles de protection définies par l'organisme responsable. La plateforme ne remplace aucun consentement ni accompagnement requis.",
+    "I minori dovrebbero partecipare solo ad attività adatte alla loro età, con supervisione chiara e regole di tutela definite dall'organizzazione responsabile. La piattaforma non sostituisce il consenso o la supervisione richiesti.",
+    "Los menores solo deberían participar en actividades adecuadas a su edad, con supervisión clara y normas de protección de la entidad responsable. La plataforma no sustituye el consentimiento ni la supervisión necesarios."
+  ],
+  "Bei aktivierter Supabase-Authentifizierung kann eine E-Mail-Bestätigung erforderlich sein.": [
+    "With Supabase authentication enabled, email confirmation may be required.",
+    "Lorsque l'authentification Supabase est activée, une confirmation par e-mail peut être nécessaire.",
+    "Con l'autenticazione Supabase attiva, potrebbe essere richiesta la conferma via e-mail.",
+    "Con la autenticación de Supabase activada, puede ser necesaria la confirmación por correo electrónico."
+  ],
+  "Einmalig, ca. 2 Stunden": ["One-off, approx. 2 hours", "Ponctuel, environ 2 heures", "Una tantum, circa 2 ore", "Puntual, aprox. 2 horas"],
+  "Einmalig, ca. 4 Stunden": ["One-off, approx. 4 hours", "Ponctuel, environ 4 heures", "Una tantum, circa 4 ore", "Puntual, aprox. 4 horas"],
+  "Einmalig, 3–5 Stunden": ["One-off, 3–5 hours", "Ponctuel, 3 à 5 heures", "Una tantum, 3–5 ore", "Puntual, 3–5 horas"],
+  "1 Stunde pro Woche": ["1 hour per week", "1 heure par semaine", "1 ora a settimana", "1 hora por semana"],
+  "2 Stunden pro Woche": ["2 hours per week", "2 heures par semaine", "2 ore a settimana", "2 horas por semana"],
+  "2–3 Stunden pro Woche": ["2–3 hours per week", "2 à 3 heures par semaine", "2–3 ore a settimana", "2–3 horas por semana"],
+  "3–4 Stunden pro Woche": ["3–4 hours per week", "3 à 4 heures par semaine", "3–4 ore a settimana", "3–4 horas por semana"],
+  "Flexibel nach Absprache": ["Flexible, by agreement", "Flexible selon accord", "Flessibile, da concordare", "Flexible, según acuerdo"],
+  "Bilddatei hochladen (JPG, PNG oder WebP)": ["Upload image (JPG, PNG or WebP)", "Téléverser une image (JPG, PNG ou WebP)", "Carica immagine (JPG, PNG o WebP)", "Subir imagen (JPG, PNG o WebP)"],
+  "Maximal 2 MB. Im Demo-Modus bleibt das Bild lokal in deinem Browser.": ["Maximum 2 MB. In demo mode, the image stays in your browser.", "2 Mo maximum. En mode démo, l'image reste dans ton navigateur.", "Massimo 2 MB. In modalità demo, l'immagine resta nel browser.", "Máximo 2 MB. En modo demo, la imagen permanece en tu navegador."],
+  "Oder Bild-URL verwenden (optional)": ["Or use an image URL (optional)", "Ou utiliser une URL d'image (facultatif)", "Oppure usa un URL immagine (facoltativo)", "O utiliza una URL de imagen (opcional)"],
+  "Dein Ehrenamtsangebot wurde veröffentlicht.": ["Your volunteering opportunity has been published.", "Ta mission bénévole a été publiée.", "La tua opportunità di volontariato è stata pubblicata.", "Tu oportunidad de voluntariado se ha publicado."],
+  "Angebot konnte nicht erstellt werden.": ["The listing could not be created.", "La mission n'a pas pu être créée.", "Non è stato possibile creare l'annuncio.", "No se pudo crear la oferta."],
+  "Hallo,": ["Hello,", "Bonjour,", "Ciao,", "Hola,"],
+  "Hier ist noch Platz für deine erste Bewerbung.": ["There's room here for your first application.", "Ta première candidature trouvera sa place ici.", "Qui c'è spazio per la tua prima candidatura.", "Aquí hay espacio para tu primera solicitud."],
+  "Entdecke Angebote und starte dein nächstes Engagement.": ["Explore opportunities and start your next volunteering activity.", "Découvre des missions et lance ta prochaine expérience bénévole.", "Scopri le opportunità e inizia la tua prossima attività.", "Descubre oportunidades y empieza tu próxima experiencia de voluntariado."],
+  "Geleistete Stunden": ["Hours completed", "Heures effectuées", "Ore svolte", "Horas realizadas"],
+  "Notiz (optional)": ["Note (optional)", "Note (facultatif)", "Nota (facoltativa)", "Nota (opcional)"],
+  "Zur Bestätigung senden": ["Send for confirmation", "Envoyer pour validation", "Invia per conferma", "Enviar para confirmar"],
+  "Stunden bestätigen": ["Confirm hours", "Confirmer les heures", "Conferma ore", "Confirmar horas"],
+  "Reiche nach einem angenommenen Einsatz deine geleisteten Stunden ein. Der Anbieter bestätigt sie anschließend.": [
+    "After an accepted activity, submit the hours you completed. The publisher will then confirm them.",
+    "Après une mission acceptée, déclare les heures effectuées. L'organisateur les confirmera ensuite.",
+    "Dopo un'attività accettata, invia le ore svolte. L'organizzatore le confermerà.",
+    "Después de una actividad aceptada, envía las horas realizadas. La organización las confirmará."
+  ],
+  "Fair und nachvollziehbar:": ["Fair and transparent:", "Équitable et transparent :", "Equo e trasparente:", "Justo y transparente:"],
+  "Du kannst dir selbst keine Punkte geben. Erst wenn der jeweilige Anbieter deine Stunden bestätigt, werden sie deinem Konto gutgeschrieben.": [
+    "You cannot award yourself points. They are added to your account only after the relevant publisher confirms your hours.",
+    "Tu ne peux pas t'attribuer de points. Ils sont crédités uniquement après validation de tes heures par l'organisateur concerné.",
+    "Non puoi assegnarti punti da solo. Verranno accreditati solo dopo la conferma delle ore da parte dell'organizzatore.",
+    "No puedes asignarte puntos. Solo se añadirán a tu cuenta cuando la organización confirme tus horas."
+  ],
+  "KLEINAMT ZEIGEN · ENGAGEMENT-NACHWEIS": ["MITWIRKLICH · VOLUNTEERING RECORD", "MITWIRKLICH · ATTESTATION D'ENGAGEMENT", "MITWIRKLICH · ATTESTATO DI VOLONTARIATO", "MITWIRKLICH · CERTIFICADO DE VOLUNTARIADO"],
+  "Engagement,": ["Volunteering,", "Engagement,", "Volontariato,", "Voluntariado,"],
+  "das zählt.": ["that counts.", "qui compte.", "che conta.", "que cuenta."],
+  "Dieser Nachweis dokumentiert die auf der Plattform bestätigten ehrenamtlichen Tätigkeiten von": [
+    "This record documents the volunteering activities confirmed on the platform by",
+    "Cette attestation documente les activités bénévoles validées sur la plateforme par",
+    "Questo attestato documenta le attività di volontariato confermate sulla piattaforma da",
+    "Este certificado documenta las actividades de voluntariado confirmadas en la plataforma por"
+  ],
+  "mitwirklichzeigen.de · Plattform-Nachweis": ["mitwirklichzeigen.de · Platform record", "mitwirklichzeigen.de · Attestation de la plateforme", "mitwirklichzeigen.de · Attestato della piattaforma", "mitwirklichzeigen.de · Certificado de la plataforma"],
+  "Administratorzugang": ["Administrator access", "Accès administrateur", "Accesso amministratore", "Acceso de administración"],
+  "Angebote": ["Opportunities", "Missions", "Opportunità", "Oportunidades"],
+  "Entfernen": ["Remove", "Supprimer", "Rimuovi", "Eliminar"],
+  "Mitwirklich verbindet Menschen, die sich engagieren möchten, mit Vereinen, Initiativen und sozialen Projekten.": [
+    "Mitwirklich connects people who want to volunteer with clubs, initiatives and social projects.",
+    "Mitwirklich met en relation les personnes qui souhaitent s'engager avec des associations, des initiatives et des projets sociaux.",
+    "Mitwirklich mette in contatto chi vuole fare volontariato con associazioni, iniziative e progetti sociali.",
+    "Mitwirklich conecta a personas que quieren colaborar con asociaciones, iniciativas y proyectos sociales."
+  ],
+  "Durchsuche Angebote nach Ort, Kategorie, Fähigkeiten und Zeitaufwand. Mit einem Profil erhältst du Empfehlungen, die zu deinen Interessen passen.": [
+    "Browse opportunities by location, category, skills and time commitment. With a profile, you'll get recommendations that match your interests.",
+    "Recherche des missions par lieu, catégorie, compétences et temps requis. Avec un profil, tu recevras des recommandations adaptées à tes intérêts.",
+    "Cerca opportunità per luogo, categoria, competenze e impegno richiesto. Con un profilo riceverai consigli in linea con i tuoi interessi.",
+    "Busca oportunidades por ubicación, categoría, habilidades y dedicación. Con un perfil recibirás recomendaciones según tus intereses."
+  ],
+  "Schicke eine kurze Nachricht an den Anbieter. Deine privaten Kontaktdaten werden nicht öffentlich angezeigt. Der Anbieter kann deine Bewerbung annehmen oder ablehnen.": [
+    "Send a short message to the publisher. Your private contact details are not public. The publisher can accept or decline your application.",
+    "Envoie un court message à l'organisateur. Tes coordonnées privées ne sont pas publiques. L'organisateur peut accepter ou refuser ta candidature.",
+    "Invia un breve messaggio all'organizzatore. I tuoi contatti privati non sono pubblici. L'organizzatore può accettare o rifiutare la candidatura.",
+    "Envía un breve mensaje a la organización. Tus datos de contacto no son públicos. La organización puede aceptar o rechazar tu solicitud."
+  ],
+  "Stimme die Details direkt mit der Organisation ab. Gerade bei Minderjährigen sind geeignete Begleitung, Aufsicht und Schutzregeln des Trägers wichtig.": [
+    "Agree on the details directly with the organisation. Appropriate support, supervision and safeguarding rules are especially important for minors.",
+    "Mets-toi d'accord sur les détails directement avec l'organisation. Un accompagnement, une supervision et des règles de protection adaptés sont particulièrement importants pour les mineurs.",
+    "Concorda i dettagli direttamente con l'organizzazione. Per i minori sono particolarmente importanti un accompagnamento adeguato, la supervisione e le regole di tutela.",
+    "Acuerda los detalles directamente con la organización. Para los menores son especialmente importantes el acompañamiento, la supervisión y las normas de protección."
+  ],
+  "Nach deinem Einsatz trägst du die geleisteten Stunden ein. Der Anbieter überprüft deine Meldung. Erst danach erhältst du Punkte.": [
+    "After your activity, enter the hours you completed. The publisher reviews your submission; points are awarded only afterwards.",
+    "Après ta mission, indique les heures effectuées. L'organisateur vérifie ta déclaration ; les points ne sont attribués qu'ensuite.",
+    "Dopo l'attività, inserisci le ore svolte. L'organizzatore verifica la segnalazione e solo dopo vengono assegnati i punti.",
+    "Después de la actividad, introduce las horas realizadas. La organización revisa tu declaración y solo entonces se asignan los puntos."
+  ],
+  "Exportiere deine bestätigten Tätigkeiten als PDF-Nachweis. Das Dokument ist ein Plattform-Nachweis und kein amtliches Zeugnis.": [
+    "Export your confirmed activities as a PDF record. This is a platform document, not an official certificate.",
+    "Exporte tes activités confirmées sous forme d'attestation PDF. Ce document est une attestation de la plateforme, pas un certificat officiel.",
+    "Esporta le attività confermate come attestato PDF. È un documento della piattaforma, non un certificato ufficiale.",
+    "Exporta tus actividades confirmadas como certificado PDF. Es un documento de la plataforma, no un certificado oficial."
+  ],
+  "Vereinbare erste Treffen über den verantwortlichen Träger, teile keine sensiblen Daten öffentlich und melde problematische Angebote. Minderjährige sollten nur in altersgerechten, beaufsichtigten Rahmen teilnehmen.": [
+    "Arrange first meetings through the responsible organisation, never share sensitive data publicly, and report suspicious listings. Minors should only participate in age-appropriate, supervised settings.",
+    "Organise les premières rencontres par l'intermédiaire de l'organisme responsable, ne partage pas de données sensibles publiquement et signale les annonces problématiques. Les mineurs ne devraient participer qu'à des activités adaptées et encadrées.",
+    "Organizza i primi incontri tramite l'ente responsabile, non condividere dati sensibili pubblicamente e segnala gli annunci problematici. I minori dovrebbero partecipare solo ad attività adatte e supervisionate.",
+    "Organiza los primeros encuentros a través de la entidad responsable, no compartas datos sensibles públicamente y denuncia ofertas problemáticas. Los menores solo deberían participar en actividades adecuadas y supervisadas."
+  ],
+  "Ausstehend": ["Pending", "En attente", "In attesa", "Pendiente"],
+  "Angenommen": ["Accepted", "Acceptée", "Accettata", "Aceptada"],
+  "Abgelehnt": ["Rejected", "Refusée", "Rifiutata", "Rechazada"],
+  "Abgeschlossen": ["Completed", "Terminée", "Completata", "Completada"],
+  "Aktuell": ["Active", "Actif", "Attivo", "Activo"]
 };
 
 const index: Record<Language, Record<string, string>> = { de: {}, en: {}, fr: {}, it: {}, es: {} };
