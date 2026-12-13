@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { initialDemoState } from "../data/demo";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
-import type { Application, ApplicationStatus, HoursRequest, Listing, ListingStatus, PlatformState, Report, Role, UserProfile } from "../types";
+import type { Application, ApplicationMessage, ApplicationStatus, HoursRequest, Listing, ListingStatus, PlatformState, Report, Review, Role, UserProfile } from "../types";
 
 type PlatformContextValue = PlatformState & {
   loading: boolean;
