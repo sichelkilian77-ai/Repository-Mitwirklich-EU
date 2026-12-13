@@ -89,9 +89,9 @@ Die Registrierung erzeugt Volunteer- oder Provider-Konten. Ein Admin-Konto wird 
 ## Supabase-Einrichtung
 
 1. Erstelle ein neues Supabase-Projekt.
-2. Öffne SQL Editor und führe die Migrationen in dieser Reihenfolge aus: `0001_init.sql`, `0002_security_hardening.sql`, `0003_profile_avatars_and_member_listings.sql` und `0004_public_listings_read_policy.sql`.
+2. Öffne SQL Editor und führe die Migrationen in dieser Reihenfolge aus: `0001_init.sql`, `0002_security_hardening.sql`, `0003_profile_avatars_and_member_listings.sql`, `0004_public_listings_read_policy.sql` und `0005_messaging_reviews_moderation.sql`.
 
-Die dritte Migration ergänzt Profilbild-Uploads (Supabase-Storage-Bucket `profile-avatars`) und erlaubt auch Volunteer-Konten, eigene Ehrenamtspositionen zu veröffentlichen. Ohne diese Migration funktionieren diese beiden Supabase-Funktionen nicht. Die vierte Migration stellt sicher, dass aktive Inserate für alle Besucher und angemeldeten Mitglieder sichtbar sind.
+Die dritte Migration ergänzt Profilbild-Uploads (Supabase-Storage-Bucket `profile-avatars`) und erlaubt auch Volunteer-Konten, eigene Ehrenamtspositionen zu veröffentlichen. Ohne diese Migration funktionieren diese beiden Supabase-Funktionen nicht. Die vierte Migration stellt sicher, dass aktive Inserate für alle Besucher und angemeldeten Mitglieder sichtbar sind. Die fünfte Migration erstellt private Bewerbungschats mit Teilnehmer-RLS sowie öffentliche, gegenseitige Verlässlichkeitsbewertungen für abgeschlossene Einsätze. Administratoren dürfen Bewertungen löschen; Inserate können sie weiterhin entfernen, ohne Bewerbungs- und Stundenhistorien zu löschen. Die App lädt öffentliche Inserate auch ohne Anmeldung und aktualisiert Cloud-Inhalte in geöffneten Browsern regelmäßig.
 3. Kopiere .env.example nach .env.local.
 4. Trage Projekt-URL und den öffentlichen anon/publishable Key ein:
 
@@ -114,6 +114,8 @@ Die Migrationen erstellen:
 - submitted_hours, verified_points
 - certificates
 - reports, notifications
+- application_messages (nur für Bewerber und zuständigen Anbieter lesbar)
+- reviews (öffentliche Feed-Einträge; Erstellung nur durch Einsatzbeteiligte nach Abschluss)
 
 RLS wird auf allen Tabellen aktiviert. Die RPC decide_submitted_hours sperrt die Stundenmeldung, prüft die Anbieterberechtigung, verhindert die Wiederverarbeitung und schreibt die Punktetransaktion atomar. Ein Unique Constraint auf verified_points.hours_submission_id schützt zusätzlich vor doppelter Gutschrift. Eine eigene Triggerregel verhindert, dass Nutzer sich selbst zum Admin ernennen.
 
@@ -135,9 +137,9 @@ Die Rollenänderung erfolgt über den vertrauenswürdigen SQL-Editor. Die Client
 - Anbieterprofil und öffentliche Organisationsdarstellung ausbauen; Kontaktdaten müssen über einen kontrollierten Prozess freigegeben werden.
 - Vollständige Löschung von Auth-User und abhängigen Daten über eine geschützte Supabase Edge Function implementieren. Im Supabase-Modus verweigert die UI die scheinbare Kontolöschung bewusst, statt Erfolg vorzutäuschen.
 - Zertifikatsmetadaten serverseitig aus verified_points erzeugen und als nachvollziehbare Zertifikats-ID speichern. Der PDF-Export dieses Prototyps wird clientseitig aus bestätigten Stundenmeldungen erstellt.
-- Benachrichtigungszustellung (E-Mail/Push) und Nachrichtenkommunikation ergänzen.
+- E-Mail-/Push-Benachrichtigungen ergänzen; der direkte Bewerbungschat ist als In-App-Funktion vorhanden.
 - Suche um echte Geokoordinaten/Entfernungen und Zeitfenster erweitern. Der Prototyp filtert derzeit nach Ortsnamen und Zeitaufwand.
-- Adminfunktionen für Nutzer-/Anbieterverwaltung, Inhaltsmeldungen und auffällige Punktevergaben vervollständigen.
+- Adminfunktionen für Nutzer-/Anbieterverwaltung und auffällige Punktevergaben vervollständigen; die grundlegende Inserat- und Bewertungsmoderation ist vorhanden.
 - Altersgerechte Schutz- und Einwilligungsprozesse, Sicherheitskonzept für persönliche Treffen, Nutzungsbedingungen und Datenschutzhinweise mit Fachleuten prüfen.
 - Vor Produktionsbetrieb Datenbank-RLS, Storage-Policies, Auth-Flows und Missbrauchsschutz mit unabhängigen Tests überprüfen.
 

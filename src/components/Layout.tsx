@@ -7,7 +7,7 @@ import { useToast } from "./Toast";
 import { useLanguage, type Language, t } from "../i18n";
 
 export function Header() {
-  const { profile, signOut } = usePlatform();
+  const { profile, signOut, mode } = usePlatform();
   const { language, setLanguage, names } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -29,9 +29,11 @@ export function Header() {
         <NavLink to="/angebote" onClick={() => setMobileOpen(false)}><Search size={16} /> {t("Angebote entdecken")}</NavLink>
         <NavLink to="/anbieten" onClick={() => setMobileOpen(false)}><Plus size={16} /> {t("Ehrenamt anbieten")}</NavLink>
         <NavLink to="/so-funktionierts" onClick={() => setMobileOpen(false)}>{t("So funktioniert's")}</NavLink>
+        <NavLink to="/bewertungen" onClick={() => setMobileOpen(false)}>{t("Bewertungen")}</NavLink>
         {profile && <NavLink className="mobile-only-link" to="/dashboard" onClick={() => setMobileOpen(false)}>{t("Mein Dashboard")}</NavLink>}
       </nav>
       <div className="header-actions">
+        <span className={"sync-mode " + (mode === "supabase" ? "sync-mode-cloud" : "sync-mode-demo")} title={mode === "supabase" ? "Supabase ist in dieser Version konfiguriert." : "Demo-Daten werden nur in diesem Browser gespeichert."}>{mode === "supabase" ? "Supabase" : "Lokal (Demo)"}</span>
         <select
           className="language-select"
           value={language}
@@ -74,7 +76,7 @@ export function Footer() {
         <Link to="/" className="brand"><span className="brand-mark"><HeartHandshake size={22} /></span><span className="brand-name">mitwirklich<span>zeigen</span></span></Link>
         <p>{t("Dein Einsatz zählt. Finde Engagement, das zu dir passt – direkt in deiner Nähe.")}</p>
       </div>
-      <div className="footer-links"><strong>{t("Entdecken")}</strong><Link to="/angebote">{t("Alle Angebote")}</Link><Link to="/anbieten">{t("Ehrenamt anbieten")}</Link><Link to="/so-funktionierts">{t("So funktioniert's")}</Link></div>
+      <div className="footer-links"><strong>{t("Entdecken")}</strong><Link to="/angebote">{t("Alle Angebote")}</Link><Link to="/anbieten">{t("Ehrenamt anbieten")}</Link><Link to="/bewertungen">{t("Bewertungen")}</Link><Link to="/so-funktionierts">{t("So funktioniert's")}</Link></div>
       <div className="footer-links"><strong>{t("Informationen")}</strong><Link to="/datenschutz">{t("Datenschutz")}</Link><Link to="/impressum">{t("Impressum")}</Link><Link to="/login">{t("Anmelden")}</Link></div>
     </div>
     <div className="footer-bottom"><div className="container"><span>© {new Date().getFullYear()} Mitwirklich</span><span>{t("Engagement sichtbar machen.")}</span></div></div>

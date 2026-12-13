@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { initialDemoState } from "../data/demo";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
-import type { Application, ApplicationStatus, HoursRequest, Listing, ListingStatus, PlatformState, Report, Role, UserProfile } from "../types";
+import type { Application, ApplicationMessage, ApplicationStatus, HoursRequest, Listing, ListingStatus, PlatformState, Report, Review, Role, UserProfile } from "../types";
 
 type PlatformContextValue = PlatformState & {
   loading: boolean;
@@ -18,6 +18,11 @@ type PlatformContextValue = PlatformState & {
   submitHours: (applicationId: string, hours: number, period: string, note: string) => Promise<void>;
   decideHours: (id: string, approved: boolean) => Promise<void>;
   reportListing: (listingId: string, reason: string) => Promise<void>;
+  sendMessage: (applicationId: string, body: string) => Promise<void>;
+  refreshMessages: () => Promise<void>;
+  createReview: (applicationId: string, rating: number, comment: string) => Promise<void>;
+  removeReview: (reviewId: string) => Promise<void>;
+  reviewReport: (reportId: string) => Promise<void>;
   deleteAccount: () => Promise<void>;
 };
 
@@ -65,7 +70,7 @@ function saveDemoProfile(profile: UserProfile) {
 function readInitial(): PlatformState {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) return JSON.parse(saved) as PlatformState;
+    if (saved) { const parsed = JSON.parse(saved) as PlatformState; return { ...parsed, messages: parsed.messages ?? [], reviews: parsed.reviews ?? [] }; }
   } catch { /* start with fresh demo records */ }
   return initialDemoState();
 }
@@ -115,6 +120,23 @@ function hoursFromRow(row: Record<string, unknown>): HoursRequest {
   };
 }
 
+function messageFromRow(row: Record<string, unknown>): ApplicationMessage {
+  return {
+    id: String(row.id), applicationId: String(row.application_id), senderId: String(row.sender_id),
+    body: String(row.body ?? ""), createdAt: String(row.created_at ?? new Date().toISOString())
+  };
+}
+
+function reviewFromRow(row: Record<string, unknown>): Review {
+  return {
+    id: String(row.id), applicationId: String(row.application_id), listingId: String(row.listing_id),
+    reviewerId: String(row.reviewer_id), revieweeId: String(row.reviewee_id),
+    reviewerName: String(row.reviewer_name ?? "Nutzer"), revieweeName: String(row.reviewee_name ?? "Nutzer"),
+    listingTitle: String(row.listing_title ?? "Angebot"), rating: Number(row.rating ?? 0),
+    comment: String(row.comment ?? ""), createdAt: String(row.created_at ?? new Date().toISOString())
+  };
+}
+
 function profilePayload(profile: UserProfile) {
   return {
     id: profile.id, email: profile.email, first_name: profile.firstName, last_name: profile.lastName,
@@ -134,53 +156,112 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   }, [data]);
 
-  const loadRemote = useCallback(async (profile: UserProfile) => {
-    if (!supabase) return;
-    const [listings, applications, hours, reports] = await Promise.all([
-      supabase.from("listings").select("*").order("created_at", { ascending: false }),
-      supabase.from("applications").select("*, profiles!applications_applicant_id_fkey(first_name,last_name)"),
-      supabase.from("submitted_hours").select("*, profiles!submitted_hours_volunteer_id_fkey(first_name,last_name)").order("created_at", { ascending: false }),
-      supabase.from("reports").select("*")
-    ]);
-    if (listings.error) throw listings.error;
-    if (applications.error) throw applications.error;
-    if (hours.error) throw hours.error;
-    if (reports.error) throw reports.error;
-    const remoteListings = (listings.data ?? []).map((row: any) => listingFromRow({
+  const loadPublicListings = useCallback(async () => {
+    const client = supabase;
+    if (!client) return;
+    const { data: rows, error } = await client.from("listings").select("*").order("created_at", { ascending: false });
+    if (error) throw error;
+    const remoteListings = (rows ?? []).map((row: any) => listingFromRow({
       ...row, provider_name: row.provider_name || "Anbieter"
     }));
-    const remoteApps = (applications.data ?? []).map((row: any) => applicationFromRow({
-      ...row, applicant_name: row.applicant_name || [row.profiles?.first_name, row.profiles?.last_name].filter(Boolean).join(" ") || "Engagierte Person"
+    setData((current) => ({ ...current, listings: remoteListings }));
+    // Reviews are public, but an older database may not have migration 0005 yet.
+    const { data: reviewRows, error: reviewError } = await client.from("reviews").select("*").order("created_at", { ascending: false }).limit(100);
+    if (!reviewError && reviewRows) {
+      setData((current) => ({ ...current, reviews: reviewRows.map((row: any) => reviewFromRow(row)) }));
+    }
+  }, []);
+
+  const loadRemote = useCallback(async (profile: UserProfile) => {
+    const client = supabase;
+    if (!client) return;
+
+    // Load the listings independently first. A failed application/chat query must not
+    // make otherwise-public opportunities disappear on another device.
+    const { data: listingRows, error: listingError } = await client.from("listings").select("*").order("created_at", { ascending: false });
+    if (listingError) throw listingError;
+    const remoteListings = (listingRows ?? []).map((row: any) => listingFromRow({
+      ...row, provider_name: row.provider_name || "Anbieter"
     }));
-    const remoteHours = (hours.data ?? []).map((row: any) => hoursFromRow({
-      ...row, volunteer_name: row.volunteer_name || [row.profiles?.first_name, row.profiles?.last_name].filter(Boolean).join(" ") || "Engagierte Person"
-    }));
-    setData((current) => ({
-      ...current, profile, listings: [...remoteListings, ...current.listings.filter((item) => item.demo)],
-      applications: remoteApps, hoursRequests: remoteHours,
-      reports: (reports.data ?? []).map((row: any) => ({ id: row.id, listingId: row.listing_id, reporterId: row.reporter_id, reason: row.reason, createdAt: row.created_at, status: row.status }))
-    }));
+    setData((current) => ({ ...current, profile, listings: remoteListings }));
     localStorage.setItem(USER_KEY, JSON.stringify(profile));
+
+    // Do not join private profiles here. The transaction tables already store the
+    // display names and their RLS policies are independent from profile visibility.
+    const [applications, hours, reports, messages, reviews] = await Promise.all([
+      client.from("applications").select("*").order("created_at", { ascending: false }),
+      client.from("submitted_hours").select("*").order("created_at", { ascending: false }),
+      client.from("reports").select("*").order("created_at", { ascending: false }),
+      client.from("application_messages").select("*").order("created_at", { ascending: true }),
+      client.from("reviews").select("*").order("created_at", { ascending: false }).limit(100)
+    ]);
+    if (applications.error) console.warn("Bewerbungen konnten nicht geladen werden:", applications.error.message);
+    if (hours.error) console.warn("Stundenmeldungen konnten nicht geladen werden:", hours.error.message);
+    if (reports.error) console.warn("Meldungen konnten nicht geladen werden:", reports.error.message);
+    if (messages.error) console.warn("Chats konnten nicht geladen werden:", messages.error.message);
+    if (reviews.error) console.warn("Bewertungen konnten nicht geladen werden:", reviews.error.message);
+
+    setData((current) => ({
+      ...current,
+      profile,
+      applications: (applications.data ?? []).map((row: any) => applicationFromRow({
+        ...row, applicant_name: row.applicant_name || "Engagierte Person"
+      })),
+      hoursRequests: (hours.data ?? []).map((row: any) => hoursFromRow({
+        ...row, volunteer_name: row.volunteer_name || "Engagierte Person"
+      })),
+      reports: (reports.data ?? []).map((row: any) => ({ id: row.id, listingId: row.listing_id, reporterId: row.reporter_id, reason: row.reason, createdAt: row.created_at, status: row.status })),
+      messages: (messages.data ?? []).map((row: any) => messageFromRow(row)),
+      reviews: (reviews.data ?? []).map((row: any) => reviewFromRow(row))
+    }));
   }, []);
 
   useEffect(() => {
-    if (!supabase) return;
-    let active = true;
-    supabase.auth.getSession().then(async ({ data: sessionData }) => {
-      if (!active || !sessionData.session) return;
-      const { data: row, error } = await supabase!.from("profiles").select("*").eq("id", sessionData.session.user.id).maybeSingle();
-      if (error || !row || !active) return;
-      try { await loadRemote(profileFromRow(row)); } catch (e) { console.error("Daten konnten nicht geladen werden", e); }
-    });
-    const { data: listener } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      if (!active || !session) return;
-      const { data: row } = await supabase!.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
-      if (row && active) {
-        try { await loadRemote(profileFromRow(row)); } catch (e) { console.error(e); }
+    const client = supabase;
+    if (!client) return;
+    // Keep an already-open browser in sync with listings and incoming applications.
+    // RLS determines which rows each account is allowed to see.
+    const timer = window.setInterval(() => {
+      if (data.profile) {
+        void loadRemote(data.profile).catch((error) => console.error("Cloud-Daten konnten nicht aktualisiert werden:", error));
+      } else {
+        void loadPublicListings().catch((error) => console.error("Öffentliche Angebote konnten nicht aktualisiert werden:", error));
       }
+    }, 15000);
+    return () => window.clearInterval(timer);
+  }, [data.profile, loadPublicListings, loadRemote]);
+
+  useEffect(() => {
+    const client = supabase;
+    if (!client) return;
+    let active = true;
+    const loadForSession = async (session: { user: { id: string } } | null) => {
+      if (!session) {
+        setData((current) => ({ ...current, profile: null }));
+        localStorage.removeItem(USER_KEY);
+        try { await loadPublicListings(); } catch (error) { console.error("Öffentliche Angebote konnten nicht geladen werden:", error); }
+        return;
+      }
+      const { data: row, error } = await client.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
+      if (error || !row || !active) {
+        if (error) console.error("Profil konnte nicht geladen werden:", error.message);
+        if (active) {
+          try { await loadPublicListings(); } catch (loadError) { console.error("Öffentliche Angebote konnten nicht geladen werden:", loadError); }
+        }
+        return;
+      }
+      try { await loadRemote(profileFromRow(row)); }
+      catch (error) { console.error("Daten konnten nicht geladen werden:", error); }
+    };
+
+    client.auth.getSession().then(({ data: sessionData }) => {
+      if (active) void loadForSession(sessionData.session);
+    });
+    const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
+      if (active) void loadForSession(session);
     });
     return () => { active = false; listener.subscription.unsubscribe(); };
-  }, [loadRemote]);
+  }, [loadPublicListings, loadRemote]);
 
   const signIn = useCallback(async (email: string, password: string) => {
     setLoading(true);
@@ -360,6 +441,76 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
     setData((current) => ({ ...current, reports: [report, ...current.reports] }));
   }, [data.profile, data.listings]);
 
+  const sendMessage = useCallback(async (applicationId: string, body: string) => {
+    const user = data.profile;
+    const app = data.applications.find((item) => item.id === applicationId);
+    const cleanBody = body.trim();
+    if (!user || !app || (app.applicantId !== user.id && app.providerId !== user.id)) throw new Error("Nur Bewerber und zuständiger Anbieter können diesen Chat nutzen.");
+    if (!cleanBody || cleanBody.length > 2000) throw new Error("Eine Nachricht muss zwischen 1 und 2000 Zeichen lang sein.");
+    let message: ApplicationMessage = { id: id(), applicationId, senderId: user.id, body: cleanBody, createdAt: new Date().toISOString() };
+    if (supabase) {
+      const { data: row, error } = await supabase.from("application_messages").insert({
+        application_id: applicationId, sender_id: user.id, body: cleanBody
+      }).select().single();
+      if (error) throw error;
+      message = messageFromRow(row);
+    }
+    setData((current) => ({ ...current, messages: [...current.messages, message] }));
+  }, [data.profile, data.applications]);
+
+  const refreshMessages = useCallback(async () => {
+    if (!supabase) return;
+    const { data: rows, error } = await supabase.from("application_messages").select("*").order("created_at", { ascending: true });
+    if (error) throw error;
+    setData((current) => ({ ...current, messages: (rows ?? []).map((row: any) => messageFromRow(row)) }));
+  }, []);
+
+  const createReview = useCallback(async (applicationId: string, rating: number, comment: string) => {
+    const user = data.profile;
+    const app = data.applications.find((item) => item.id === applicationId);
+    const listing = app && data.listings.find((item) => item.id === app.listingId);
+    if (!user || !app || !listing || (app.applicantId !== user.id && app.providerId !== user.id)) throw new Error("Diese Bewerbung gehört nicht zu deinem Konto.");
+    if (app.status !== "completed") throw new Error("Eine Bewertung ist erst nach abgeschlossenem Einsatz möglich.");
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) throw new Error("Bitte eine Bewertung zwischen 1 und 5 Sternen auswählen.");
+    const commentText = comment.trim();
+    if (commentText.length > 1000) throw new Error("Der Kommentar darf höchstens 1000 Zeichen lang sein.");
+    if (data.reviews.some((item) => item.applicationId === applicationId && item.reviewerId === user.id)) throw new Error("Du hast diesen Einsatz bereits bewertet.");
+    const revieweeId = user.id === app.applicantId ? app.providerId : app.applicantId;
+    let review: Review = {
+      id: id(), applicationId, listingId: app.listingId, reviewerId: user.id, revieweeId,
+      reviewerName: [user.firstName, user.lastName].filter(Boolean).join(" "),
+      revieweeName: user.id === app.applicantId ? listing.providerName : app.applicantName,
+      listingTitle: listing.title, rating, comment: commentText, createdAt: new Date().toISOString()
+    };
+    if (supabase && !listing.demo) {
+      const { data: row, error } = await supabase.from("reviews").insert({
+        application_id: applicationId, listing_id: app.listingId, reviewer_id: user.id,
+        reviewee_id: revieweeId, rating, comment: commentText
+      }).select().single();
+      if (error) throw error;
+      review = reviewFromRow(row);
+    }
+    setData((current) => ({ ...current, reviews: [review, ...current.reviews] }));
+  }, [data.profile, data.applications, data.listings, data.reviews]);
+
+  const removeReview = useCallback(async (reviewId: string) => {
+    if (data.profile?.role !== "admin") throw new Error("Nur Administratoren dürfen Bewertungen entfernen.");
+    if (supabase) {
+      const { error } = await supabase.from("reviews").delete().eq("id", reviewId);
+      if (error) throw error;
+    }
+    setData((current) => ({ ...current, reviews: current.reviews.filter((item) => item.id !== reviewId) }));
+  }, [data.profile]);
+
+  const reviewReport = useCallback(async (reportId: string) => {
+    if (data.profile?.role !== "admin") throw new Error("Nur Administratoren dürfen Meldungen bearbeiten.");
+    if (supabase) {
+      const { error } = await supabase.from("reports").update({ status: "reviewed" }).eq("id", reportId);
+      if (error) throw error;
+    }
+    setData((current) => ({ ...current, reports: current.reports.map((item) => item.id === reportId ? { ...item, status: "reviewed" } : item) }));
+  }, [data.profile]);
+
   const deleteAccount = useCallback(async () => {
     if (!data.profile) return;
     if (supabase) throw new Error("Die Kontolöschung muss aus Sicherheitsgründen über eine geschützte Edge Function im Supabase-Projekt erfolgen. Siehe README.");
@@ -370,8 +521,8 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
   const value = useMemo<PlatformContextValue>(() => ({
     ...data, loading, mode: isSupabaseConfigured ? "supabase" : "demo",
     signIn, signUp, signOut, updateProfile, createListing, updateListing, removeListing, applyToListing,
-    setApplicationStatus, submitHours, decideHours, reportListing, deleteAccount
-  }), [data, loading, signIn, signUp, signOut, updateProfile, createListing, updateListing, removeListing, applyToListing, setApplicationStatus, submitHours, decideHours, reportListing, deleteAccount]);
+    setApplicationStatus, submitHours, decideHours, reportListing, sendMessage, refreshMessages, createReview, removeReview, reviewReport, deleteAccount
+  }), [data, loading, signIn, signUp, signOut, updateProfile, createListing, updateListing, removeListing, applyToListing, setApplicationStatus, submitHours, decideHours, reportListing, sendMessage, refreshMessages, createReview, removeReview, reviewReport, deleteAccount]);
 
   return <PlatformContext.Provider value={value}>{children}</PlatformContext.Provider>;
 }

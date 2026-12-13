@@ -196,5 +196,7 @@ export const initialDemoState = (): PlatformState => ({
     status: "pending",
     createdAt: day(-1)
   }],
-  reports: []
+  reports: [],
+  messages: [],
+  reviews: []
 });
