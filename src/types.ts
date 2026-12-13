@@ -67,6 +67,28 @@ export interface Application {
   providerId: string;
 }
 
+export interface ApplicationMessage {
+  id: string;
+  applicationId: string;
+  senderId: string;
+  body: string;
+  createdAt: string;
+}
+
+export interface Review {
+  id: string;
+  applicationId: string;
+  listingId: string;
+  reviewerId: string;
+  revieweeId: string;
+  reviewerName: string;
+  revieweeName: string;
+  listingTitle: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+}
+
 export interface HoursRequest {
   id: string;
   applicationId: string;
@@ -97,6 +119,8 @@ export interface PlatformState {
   applications: Application[];
   hoursRequests: HoursRequest[];
   reports: Report[];
+  messages: ApplicationMessage[];
+  reviews: Review[];
 }
 
 export interface MatchResult {
