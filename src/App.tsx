@@ -120,7 +120,7 @@ function HomePage() {
       <div className="category-grid">{CATEGORIES.map((category, index) => {
         const Icon = categoryIcons[index];
         return <button className="category-tile" key={category} onClick={() => navigate("/angebote?category=" + encodeURIComponent(category))}>
-          <span className={"category-icon " + categoryColors[index]}><Icon size={22} /></span><strong>{category}</strong><small>{categoryDescriptions[index]}</small><ArrowUpRight size={16} className="category-arrow" />
+          <span className={"category-icon " + categoryColors[index]}><Icon size={22} /></span><strong>{t(category)}</strong><small>{t(categoryDescriptions[index])}</small><ArrowUpRight size={16} className="category-arrow" />
         </button>;
       })}</div>
     </div></section>
@@ -247,7 +247,7 @@ function DetailPage() {
     <div className="detail-layout">
       <div className="detail-main">
         <div className="detail-hero-image"><img src={listing.image} alt="" />{listing.demo && <span className="demo-tag">{t("Demo-Angebot")}</span>}</div>
-        <div className="detail-title-row"><div><span className="category-pill">{listing.category}</span><h1>{listing.title}</h1><p className="detail-subtitle"><MapPin size={17} /> {listing.city} <span>·</span> Veröffentlicht am {dateLabel(listing.createdAt)}</p></div><button className={"icon-btn favorite-btn " + (saved ? "favorite-active" : "")} aria-label={saved ? "Aus Merkliste entfernen" : "Angebot merken"} aria-pressed={saved} onClick={toggleSaved}><Heart fill={saved ? "currentColor" : "none"} /></button></div>
+        <div className="detail-title-row"><div><span className="category-pill">{t(listing.category)}</span><h1>{listing.title}</h1><p className="detail-subtitle"><MapPin size={17} /> {listing.city} <span>·</span> Veröffentlicht am {dateLabel(listing.createdAt)}</p></div><button className={"icon-btn favorite-btn " + (saved ? "favorite-active" : "")} aria-label={saved ? "Aus Merkliste entfernen" : "Angebot merken"} aria-pressed={saved} onClick={toggleSaved}><Heart fill={saved ? "currentColor" : "none"} /></button></div>
         <div className="detail-content-section"><h2>{t("Über diese Tätigkeit")}</h2><p className="detail-long-text">{listing.description}</p></div>
         <div className="detail-facts"><div><Clock3 /><span><small>{t("Zeitaufwand")}</small><strong>{listing.commitment}</strong></span></div><div><CalendarDays /><span><small>{t("Zeitraum")}</small><strong>{dateLabel(listing.periodStart)}{listing.periodEnd !== listing.periodStart ? " – " + dateLabel(listing.periodEnd) : ""}</strong></span></div><div><Users /><span><small>{t("Gesucht werden")}</small><strong>{listing.slots} {listing.slots === 1 ? "Person" : "Personen"}</strong></span></div></div>
         <div className="detail-content-section"><h2>{t("Das solltest du mitbringen")}</h2><div className="skill-chips">{listing.skills.map((skill) => <span key={skill}>{skill}</span>)}</div><p>{listing.requirements}</p></div>
@@ -653,7 +653,7 @@ function Modal({ title, children, onClose }: { title: string; children: React.Re
 }
 
 function EmptyInline({ text }: { text: string }) { return <div className="empty-inline"><CircleHelp size={18} /><span>{text}</span></div>; }
-function statusLabel(status: string) { return ({ pending: "Ausstehend", accepted: "Angenommen", rejected: "Abgelehnt", completed: "Abgeschlossen" } as Record<string, string>)[status] || status; }
+function statusLabel(status: string) { return t(({ pending: "Ausstehend", accepted: "Angenommen", rejected: "Abgelehnt", completed: "Abgeschlossen" } as Record<string, string>)[status] || status); }
 
 function NotFound() { return <div className="page-wrap"><div className="container"><div className="empty-state"><h1>{t("Diese Seite gibt es nicht.")}</h1><Link to="/" className="btn btn-primary">{t("Zur Startseite")}</Link></div></div></div>; }
 
