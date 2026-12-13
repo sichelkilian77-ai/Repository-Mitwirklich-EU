@@ -502,7 +502,7 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
     ...data, loading, mode: isSupabaseConfigured ? "supabase" : "demo",
     signIn, signUp, signOut, updateProfile, createListing, updateListing, removeListing, applyToListing,
     setApplicationStatus, submitHours, decideHours, reportListing, sendMessage, refreshMessages, createReview, removeReview, reviewReport, deleteAccount
-  }), [data, loading, signIn, signUp, signOut, updateProfile, createListing, updateListing, removeListing, applyToListing, setApplicationStatus, submitHours, decideHours, reportListing, deleteAccount]);
+  }), [data, loading, signIn, signUp, signOut, updateProfile, createListing, updateListing, removeListing, applyToListing, setApplicationStatus, submitHours, decideHours, reportListing, sendMessage, refreshMessages, createReview, removeReview, reviewReport, deleteAccount]);
 
   return <PlatformContext.Provider value={value}>{children}</PlatformContext.Provider>;
 }
