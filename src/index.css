@@ -487,3 +487,25 @@ h1 em, h2 em { font-style: normal; color: var(--green); }
   .application-chat-form .btn { align-self: flex-end; }
   .review-card-head { align-items: flex-start; }
 }
+
+
+.sync-mode {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 6px 9px;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.sync-mode-cloud {
+  color: #176f56;
+  background: #e8f7f0;
+}
+.sync-mode-demo {
+  color: #8a5a17;
+  background: #fff3dc;
+}
+@media (max-width: 760px) {
+  .sync-mode { padding: 5px 7px; font-size: 9px; }
+}
