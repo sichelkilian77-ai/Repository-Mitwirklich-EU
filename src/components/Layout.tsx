@@ -4,9 +4,11 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import { HeartHandshake, Menu, Plus, Search, UserRound, X, LogOut, LayoutDashboard, ChevronDown } from "lucide-react";
 import { usePlatform } from "../context/PlatformContext";
 import { useToast } from "./Toast";
+import { useLanguage, type Language, t } from "../i18n";
 
 export function Header() {
   const { profile, signOut } = usePlatform();
+  const { language, setLanguage, names } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const navigate = useNavigate();
@@ -24,27 +26,38 @@ export function Header() {
         <span className="brand-name">mitwirklich<span>zeigen</span></span>
       </Link>
       <nav className={`desktop-nav ${mobileOpen ? "nav-open" : ""}`}>
-        <NavLink to="/angebote" onClick={() => setMobileOpen(false)}><Search size={16} /> Angebote entdecken</NavLink>
-        <NavLink to="/anbieten" onClick={() => setMobileOpen(false)}><Plus size={16} /> Ehrenamt anbieten</NavLink>
-        <NavLink to="/so-funktionierts" onClick={() => setMobileOpen(false)}>So funktioniert's</NavLink>
-        {profile && <NavLink className="mobile-only-link" to="/dashboard" onClick={() => setMobileOpen(false)}>Mein Dashboard</NavLink>}
+        <NavLink to="/angebote" onClick={() => setMobileOpen(false)}><Search size={16} /> {t("Angebote entdecken")}</NavLink>
+        <NavLink to="/anbieten" onClick={() => setMobileOpen(false)}><Plus size={16} /> {t("Ehrenamt anbieten")}</NavLink>
+        <NavLink to="/so-funktionierts" onClick={() => setMobileOpen(false)}>{t("So funktioniert's")}</NavLink>
+        {profile && <NavLink className="mobile-only-link" to="/dashboard" onClick={() => setMobileOpen(false)}>{t("Mein Dashboard")}</NavLink>}
       </nav>
       <div className="header-actions">
+        <select
+          className="language-select"
+          value={language}
+          onChange={(event) => setLanguage(event.target.value as Language)}
+          aria-label={t("Sprache auswählen")}
+          title={t("Sprache auswählen")}
+        >
+          {(Object.keys(names) as Language[]).map((code) => <option key={code} value={code}>{names[code]}</option>)}
+        </select>
         {profile ? <>
-          <button className="profile-menu-trigger" onClick={() => setProfileOpen((open) => !open)}>
-            <span className="avatar">{profile.firstName.slice(0, 1)}{profile.lastName.slice(0, 1)}</span>
+          <button className="profile-menu-trigger" onClick={() => setProfileOpen((open) => !open)} aria-expanded={profileOpen} aria-label={t("Profil bearbeiten")}>
+            {profile.avatarUrl
+              ? <img className="avatar avatar-photo" src={profile.avatarUrl} alt="" />
+              : <span className="avatar">{profile.firstName.slice(0, 1)}{profile.lastName.slice(0, 1)}</span>}
             <span className="profile-menu-name">{profile.firstName}</span><ChevronDown size={15} />
           </button>
           {profileOpen && <div className="profile-dropdown">
-            <Link to="/dashboard" onClick={() => setProfileOpen(false)}><LayoutDashboard size={16} /> Dashboard</Link>
-            <Link to="/profil" onClick={() => setProfileOpen(false)}><UserRound size={16} /> Profil bearbeiten</Link>
-            {profile.role !== "volunteer" && <Link to="/anbieter" onClick={() => setProfileOpen(false)}>Anbieterbereich</Link>}
-            {profile.role === "admin" && <Link to="/admin" onClick={() => setProfileOpen(false)}>Administration</Link>}
-            <button onClick={logout}><LogOut size={16} /> Abmelden</button>
+            <Link to="/dashboard" onClick={() => setProfileOpen(false)}><LayoutDashboard size={16} /> {t("Dashboard")}</Link>
+            <Link to="/profil" onClick={() => setProfileOpen(false)}><UserRound size={16} /> {t("Profil bearbeiten")}</Link>
+            <Link to="/anbieter" onClick={() => setProfileOpen(false)}>{t("Anbieterbereich")}</Link>
+            {profile.role === "admin" && <Link to="/admin" onClick={() => setProfileOpen(false)}>{t("Administration")}</Link>}
+            <button onClick={logout}><LogOut size={16} /> {t("Abmelden")}</button>
           </div>}
         </> : <>
-          <Link className="login-link" to="/login">Anmelden</Link>
-          <Link className="btn btn-primary btn-small" to="/registrieren">Registrieren</Link>
+          <Link className="login-link" to="/login">{t("Anmelden")}</Link>
+          <Link className="btn btn-primary btn-small" to="/registrieren">{t("Registrieren")}</Link>
         </>}
         <button className="mobile-menu-btn" aria-label={mobileOpen ? "Menü schließen" : "Menü öffnen"} onClick={() => setMobileOpen((open) => !open)}>
           {mobileOpen ? <X /> : <Menu />}
@@ -59,12 +72,12 @@ export function Footer() {
     <div className="container footer-main">
       <div className="footer-brand">
         <Link to="/" className="brand"><span className="brand-mark"><HeartHandshake size={22} /></span><span className="brand-name">mitwirklich<span>zeigen</span></span></Link>
-        <p>Dein Einsatz zählt. Finde Engagement, das zu dir passt – direkt in deiner Nähe.</p>
+        <p>{t("Dein Einsatz zählt. Finde Engagement, das zu dir passt – direkt in deiner Nähe.")}</p>
       </div>
-      <div className="footer-links"><strong>Entdecken</strong><Link to="/angebote">Alle Angebote</Link><Link to="/anbieten">Ehrenamt anbieten</Link><Link to="/so-funktionierts">So funktioniert's</Link></div>
-      <div className="footer-links"><strong>Informationen</strong><Link to="/datenschutz">Datenschutz</Link><Link to="/impressum">Impressum</Link><Link to="/login">Anmelden</Link></div>
+      <div className="footer-links"><strong>{t("Entdecken")}</strong><Link to="/angebote">{t("Alle Angebote")}</Link><Link to="/anbieten">{t("Ehrenamt anbieten")}</Link><Link to="/so-funktionierts">{t("So funktioniert's")}</Link></div>
+      <div className="footer-links"><strong>{t("Informationen")}</strong><Link to="/datenschutz">{t("Datenschutz")}</Link><Link to="/impressum">{t("Impressum")}</Link><Link to="/login">{t("Anmelden")}</Link></div>
     </div>
-    <div className="footer-bottom"><div className="container"><span>© {new Date().getFullYear()} Mitwirklich</span><span>Engagement sichtbar machen.</span></div></div>
+    <div className="footer-bottom"><div className="container"><span>© {new Date().getFullYear()} Mitwirklich</span><span>{t("Engagement sichtbar machen.")}</span></div></div>
   </footer>;
 }
 
