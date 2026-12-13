@@ -462,7 +462,15 @@ const entries: Record<string, [string, string, string, string]> = {
   "Angenommen": ["Accepted", "Acceptée", "Accettata", "Aceptada"],
   "Abgelehnt": ["Rejected", "Refusée", "Rifiutata", "Rechazada"],
   "Abgeschlossen": ["Completed", "Terminée", "Completata", "Completada"],
-  "Aktuell": ["Active", "Actif", "Attivo", "Activo"]
+  "Aktuell": ["Active", "Actif", "Attivo", "Activo"],
+  "Details ansehen": ["View details", "Voir les détails", "Visualizza dettagli", "Ver detalles"],
+  "Demo": ["Demo", "Démo", "Demo", "Demo"],
+  "Schreibe {provider}, warum du dich für diese Tätigkeit interessierst.": [
+    "Tell {provider} why you are interested in this role.",
+    "Explique à {provider} pourquoi cette mission t'intéresse.",
+    "Spiega a {provider} perché questa attività ti interessa.",
+    "Explica a {provider} por qué te interesa esta actividad."
+  ]
 };
 
 const index: Record<Language, Record<string, string>> = { de: {}, en: {}, fr: {}, it: {}, es: {} };
@@ -487,9 +495,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const setLanguage = (next: Language) => {
     try { localStorage.setItem(LANGUAGE_KEY, next); } catch { /* language still changes for this session */ }
     setLanguageState(next);
-    "Details ansehen": ["View details", "Voir les détails", "Visualizza dettagli", "Ver detalles"],
-  "Demo": ["Demo", "Démo", "Demo", "Demo"]
-};
+  };
   useEffect(() => { document.documentElement.lang = language; }, [language]);
   const value = useMemo(() => ({ language, setLanguage, names: languageNames }), [language]);
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
