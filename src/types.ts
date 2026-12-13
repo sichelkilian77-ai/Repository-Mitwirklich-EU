@@ -32,6 +32,7 @@ export interface UserProfile {
   providerName?: string;
   providerDescription?: string;
   website?: string;
+  avatarUrl?: string;
 }
 
 export interface Listing {
