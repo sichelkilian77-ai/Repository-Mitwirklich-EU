@@ -89,7 +89,9 @@ Die Registrierung erzeugt Volunteer- oder Provider-Konten. Ein Admin-Konto wird 
 ## Supabase-Einrichtung
 
 1. Erstelle ein neues Supabase-Projekt.
-2. Öffne SQL Editor und führe zuerst supabase/migrations/0001_init.sql, danach supabase/migrations/0002_security_hardening.sql aus.
+2. Öffne SQL Editor und führe die Migrationen in dieser Reihenfolge aus: `0001_init.sql`, `0002_security_hardening.sql` und `0003_profile_avatars_and_member_listings.sql`.
+
+Die dritte Migration ergänzt Profilbild-Uploads (Supabase-Storage-Bucket `profile-avatars`) und erlaubt auch Volunteer-Konten, eigene Ehrenamtspositionen zu veröffentlichen. Ohne diese Migration funktionieren diese beiden Supabase-Funktionen nicht.
 3. Kopiere .env.example nach .env.local.
 4. Trage Projekt-URL und den öffentlichen anon/publishable Key ein:
 

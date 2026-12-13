@@ -78,7 +78,8 @@ function profileFromRow(row: Record<string, unknown>): UserProfile {
     experience: String(row.experience ?? ""), preferredHours: Number(row.preferred_hours ?? 4),
     providerName: row.provider_name ? String(row.provider_name) : undefined,
     providerDescription: row.provider_description ? String(row.provider_description) : undefined,
-    website: row.website ? String(row.website) : undefined
+    website: row.website ? String(row.website) : undefined,
+    avatarUrl: row.avatar_url ? String(row.avatar_url) : undefined
   };
 }
 
@@ -119,7 +120,8 @@ function profilePayload(profile: UserProfile) {
     city: profile.city, age_group: profile.ageGroup, role: profile.role, interests: profile.interests,
     skills: profile.skills, availability: profile.availability, experience: profile.experience,
     preferred_hours: profile.preferredHours, provider_name: profile.providerName ?? null,
-    provider_description: profile.providerDescription ?? null, website: profile.website ?? null
+    provider_description: profile.providerDescription ?? null, website: profile.website ?? null,
+    avatar_url: profile.avatarUrl ?? null
   };
 }
 
@@ -259,7 +261,7 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
 
   const createListing = useCallback(async (input: Omit<Listing, "id" | "createdAt" | "views" | "providerId" | "providerName" | "status" | "demo">) => {
     const user = data.profile;
-    if (!user || !["provider", "admin"].includes(user.role)) throw new Error("Du benötigst ein Anbieterprofil.");
+    if (!user) throw new Error("Bitte melde dich zuerst an, um eine Ehrenamtsposition zu veröffentlichen.");
     let record: Listing = {
       ...input, id: id(), createdAt: new Date().toISOString(), views: 0, providerId: user.id,
       providerName: user.providerName || [user.firstName, user.lastName].join(" "), status: "active", demo: !supabase
