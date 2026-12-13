@@ -470,7 +470,7 @@ const entries: Record<string, [string, string, string, string]> = {
     "Explique à {provider} pourquoi cette mission t'intéresse.",
     "Spiega a {provider} perché questa attività ti interessa.",
     "Explica a {provider} por qué te interesa esta actividad."
-  ]
+  ],
   "Sport": ["Sports","Sport","Sport","Deporte"],
   "Soziales": ["Social support","Actions sociales","Sociale","Acción social"],
   "Umwelt & Nachhaltigkeit": ["Environment & sustainability","Environnement et durabilité","Ambiente e sostenibilità","Medio ambiente y sostenibilidad"],
