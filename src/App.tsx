@@ -1,5 +1,5 @@
 import type * as React from "react";
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, Navigate, Route, Routes, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowRight, ArrowUpRight, Award, BadgeCheck, BookOpen, CalendarDays, Check, CheckCircle2,
@@ -13,7 +13,7 @@ import { Header, Footer } from "./components/Layout";
 import { ListingCard } from "./components/ListingCard";
 import { ToastProvider, useToast } from "./components/Toast";
 import { PlatformProvider, usePlatform } from "./context/PlatformContext";
-import { CATEGORIES, type Category, type Listing, type MatchResult, type Role } from "./types";
+import { CATEGORIES, type Application, type Category, type Listing, type MatchResult, type Role } from "./types";
 import { rankListings, matchExplanation } from "./lib/matching";
 import { jsPDF } from "jspdf";
 import { supabase } from "./lib/supabase";
@@ -47,6 +47,7 @@ function AppFrame() {
     <Route path="/anbieter" element={<Guard><ProviderPage /></Guard>} />
     <Route path="/profil" element={<Guard><ProfilePage /></Guard>} />
     <Route path="/bewerbungen" element={<Guard><ApplicationsPage /></Guard>} />
+    <Route path="/bewertungen" element={<ReviewsPage />} />
     <Route path="/punkte" element={<Guard><PointsPage /></Guard>} />
     <Route path="/zertifikate" element={<Guard><CertificatesPage /></Guard>} />
     <Route path="/admin" element={<Guard roles={["admin"]}><AdminPage /></Guard>} />
@@ -203,7 +204,7 @@ function DiscoverPage() {
 
 function DetailPage() {
   const { id } = useParams();
-  const { listings, profile, applications, applyToListing, reportListing } = usePlatform();
+  const { listings, profile, applications, applyToListing, reportListing, reviews } = usePlatform();
   const listing = listings.find((item) => item.id === id);
   const [message, setMessage] = useState("");
   const [applyOpen, setApplyOpen] = useState(false);
@@ -228,6 +229,8 @@ function DetailPage() {
   if (!listing) return <div className="page-wrap"><div className="container"><div className="empty-state"><h2>{t("Angebot nicht gefunden")}</h2><Link to="/angebote" className="btn btn-primary">{t("Zur Angebotsübersicht")}</Link></div></div></div>;
   const existing = applications.find((item) => item.listingId === listing.id && item.applicantId === profile?.id);
   const related = listings.filter((item) => item.providerId === listing.providerId && item.id !== listing.id && item.status === "active").slice(0, 2);
+  const listingReviews = reviews.filter((review) => review.listingId === listing.id);
+  const averageRating = listingReviews.length ? listingReviews.reduce((sum, review) => sum + review.rating, 0) / listingReviews.length : 0;
 
   const submitApplication = async (event: FormEvent) => {
     event.preventDefault(); setBusy(true);
@@ -252,6 +255,10 @@ function DetailPage() {
         <div className="detail-facts"><div><Clock3 /><span><small>{t("Zeitaufwand")}</small><strong>{listing.commitment}</strong></span></div><div><CalendarDays /><span><small>{t("Zeitraum")}</small><strong>{dateLabel(listing.periodStart)}{listing.periodEnd !== listing.periodStart ? " – " + dateLabel(listing.periodEnd) : ""}</strong></span></div><div><Users /><span><small>{t("Gesucht werden")}</small><strong>{listing.slots} {listing.slots === 1 ? "Person" : "Personen"}</strong></span></div></div>
         <div className="detail-content-section"><h2>{t("Das solltest du mitbringen")}</h2><div className="skill-chips">{listing.skills.map((skill) => <span key={skill}>{skill}</span>)}</div><p>{listing.requirements}</p></div>
         <div className="report-inline"><span>{t("Ist dir etwas aufgefallen?")}</span><button className="text-link" onClick={() => setReportOpen(true)}>{t("Angebot melden")}</button></div>
+        <section className="detail-content-section listing-reviews"><h2>Bewertungen zu diesem Angebot</h2>
+          {listingReviews.length > 0 ? <><p className="review-summary"><strong>{averageRating.toFixed(1)} / 5</strong> Sterne · {listingReviews.length} Bewertungen</p>{listingReviews.slice(0, 3).map((review) => <article className="review-card" key={review.id}><div className="review-card-head"><strong>{review.revieweeName}</strong><span className="review-stars">{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</span></div><small>{review.listingTitle} · {review.reviewerName} · {dateLabel(review.createdAt)}</small>{review.comment && <p>{review.comment}</p>}</article>)}</> : <p>Noch keine Bewertungen für dieses Angebot.</p>}
+          <Link className="text-link" to="/bewertungen">Zum Bewertungsfeed</Link>
+        </section>
         {related.length > 0 && <div className="related-section"><h2>Weitere Angebote von {listing.providerName}</h2><div className="listing-grid related-grid">{related.map((item) => <ListingCard key={item.id} listing={item} compact />)}</div></div>}
       </div>
       <aside className="detail-aside"><div className="apply-card">
@@ -531,7 +538,7 @@ function ApplicationsPage() {
     <div className="application-list">{mine.length ? mine.map((app) => {
       const listing = listings.find((item) => item.id === app.listingId);
       const hoursItem = hoursRequests.find((item) => item.applicationId === app.id);
-      return <div className="application-card" key={app.id}><img src={listing?.image || ""} alt="" /><div className="application-card-content"><div className="application-card-head"><span className="eyebrow">{listing?.category}</span><span className={"status-pill status-" + app.status}>{statusLabel(app.status)}</span></div><h3>{listing?.title || "Angebot"}</h3><p><MapPin size={14} /> {listing?.city || "–"} <span>·</span> {listing?.providerName}</p><small className="muted">Beworben am {dateLabel(app.createdAt)}</small>{app.status === "accepted" && <div className="hours-action">{hoursItem ? <span className={"status-pill status-" + hoursItem.status}>Stunden: {hoursItem.status === "pending" ? "Prüfung ausstehend" : hoursItem.status === "verified" ? "Bestätigt" : "Abgelehnt"}</span> : <button className="btn btn-outline btn-small" onClick={() => setHoursModal(app.id)}>{t("Stunden einreichen")} <Clock3 size={15} /></button>}</div>}</div><Link to={"/angebot/" + app.listingId} className="icon-btn"><ArrowUpRight size={18} /></Link></div>;
+      return <div className="application-card" key={app.id}><img src={listing?.image || ""} alt="" /><div className="application-card-content"><div className="application-card-head"><span className="eyebrow">{listing?.category}</span><span className={"status-pill status-" + app.status}>{statusLabel(app.status)}</span></div><h3>{listing?.title || "Angebot"}</h3><p><MapPin size={14} /> {listing?.city || "–"} <span>·</span> {listing?.providerName}</p><small className="muted">Beworben am {dateLabel(app.createdAt)}</small><ApplicationChat application={app} listing={listing} /><ReviewComposer application={app} listing={listing} />{app.status === "accepted" && <div className="hours-action">{hoursItem ? <span className={"status-pill status-" + hoursItem.status}>Stunden: {hoursItem.status === "pending" ? "Prüfung ausstehend" : hoursItem.status === "verified" ? "Bestätigt" : "Abgelehnt"}</span> : <button className="btn btn-outline btn-small" onClick={() => setHoursModal(app.id)}>{t("Stunden einreichen")} <Clock3 size={15} /></button>}</div>}</div><Link to={"/angebot/" + app.listingId} className="icon-btn"><ArrowUpRight size={18} /></Link></div>;
     }) : <div className="empty-state"><div className="empty-icon"><Send /></div><h3>{t("Hier ist noch Platz für deine erste Bewerbung.")}</h3><p>{t("Entdecke Angebote und starte dein nächstes Engagement.")}</p><Link to="/angebote" className="btn btn-primary">{t("Angebote entdecken")} <ArrowRight size={16} /></Link></div>}</div>
   </div>
   {hoursModal && <Modal title="Geleistete Stunden einreichen" onClose={() => setHoursModal(null)}><form className="stack-form" onSubmit={submit}><p>{t("Der Anbieter prüft deine Angabe. Erst nach Bestätigung werden Punkte gutgeschrieben.")}</p><label>{t("Geleistete Stunden")}<input type="number" min="0.5" max="100" step="0.5" value={hours} onChange={(e) => setHours(e.target.value)} required /></label><label>{t("Zeitraum")}<input value={period} onChange={(e) => setPeriod(e.target.value)} required /></label><label>{t("Notiz (optional)")}<textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={500} /></label><button className="btn btn-primary btn-block">{t("Zur Bestätigung senden")}</button></form></Modal>}
@@ -548,8 +555,75 @@ function ProviderPage() {
   return <div className="page-wrap"><div className="container"><div className="page-intro"><div><span className="eyebrow green-eyebrow">{t("Dein Verwaltungsbereich")}</span><h1>{t("Anbieter-")}<em>{t("Dashboard.")}</em></h1><p>{t("Verwalte deine Inserate, Bewerbungen und Stundenbestätigungen.")}</p></div><Link to="/anbieten" className="btn btn-primary"><Plus size={17} /> {t("Neues Angebot")}</Link></div>
     <div className="stats-grid provider-stats"><div className="stat-card"><div className="stat-icon"><Eye /></div><span>{t("Aufrufe deiner Inserate")}</span><strong>{mine.reduce((sum, item) => sum + item.views, 0)}</strong></div><div className="stat-card"><div className="stat-icon"><Send /></div><span>{t("Bewerbungen")}</span><strong>{apps.length}</strong></div><div className="stat-card"><div className="stat-icon"><CheckCircle2 /></div><span>{t("Angenommen")}</span><strong>{apps.filter((item) => item.status === "accepted" || item.status === "completed").length}</strong></div><div className="stat-card"><div className="stat-icon"><Clock3 /></div><span>{t("Offene Stundenanfragen")}</span><strong>{pendingHours.length}</strong></div></div>
     <section className="dashboard-block"><SectionHeading title="Deine Inserate" description="Aktiviere, pausiere oder markiere deine Angebote als besetzt." /><div className="provider-list">{mine.map((listing) => <div className="provider-list-item" key={listing.id}><img src={listing.image} alt="" /><div className="provider-list-info"><strong>{listing.title}</strong><span>{listing.city} · {listing.views} Aufrufe · {applications.filter((app) => app.listingId === listing.id).length} Bewerbungen</span><span className={"status-pill " + (listing.status === "active" ? "status-accepted" : "status-neutral")}>{listing.status === "active" ? "Aktiv" : listing.status === "paused" ? "Pausiert" : listing.status === "filled" ? "Besetzt" : "Entfernt"}</span></div><div className="provider-list-actions"><button title="Pausieren / aktivieren" className="icon-btn" onClick={() => run(() => updateListing(listing.id, { status: listing.status === "active" ? "paused" : "active" }), "Angebotsstatus geändert.")}>{listing.status === "active" ? <Pause size={17} /> : <Play size={17} />}</button><button title="Als besetzt markieren" className="icon-btn" onClick={() => run(() => updateListing(listing.id, { status: "filled" }), "Angebot als besetzt markiert.")}><CheckCircle2 size={17} /></button><button title="Angebot löschen" aria-label="Angebot löschen" className="icon-btn" onClick={() => { if (window.confirm("Dieses Angebot wirklich löschen? Es wird aus der öffentlichen Übersicht entfernt; Bewerbungen und bestätigte Stunden bleiben für die Historie erhalten.")) void run(() => removeListing(listing.id), "Angebot gelöscht."); }}><Trash2 size={17} /></button><Link className="icon-btn" to={"/angebot/" + listing.id}><ArrowUpRight size={17} /></Link></div></div>)}{!mine.length && <EmptyInline text="Du hast noch keine Angebote veröffentlicht." />}</div></section>
-    <section className="dashboard-block"><SectionHeading title="Eingegangene Bewerbungen" description="Sieh dir Nachrichten an und verwalte den Bewerbungsstatus." /><div className="provider-app-list">{apps.map((app) => { const listing = listings.find((item) => item.id === app.listingId); return <div className="provider-app-card" key={app.id}><div className="provider-app-heading"><div className="applicant-avatar">{app.applicantName.slice(0,1)}</div><div><strong>{app.applicantName}</strong><span>{listing?.title || "Angebot"} · {dateLabel(app.createdAt)}</span></div><span className={"status-pill status-" + app.status}>{statusLabel(app.status)}</span></div><p className="applicant-message">„{app.message}“</p>{app.status === "pending" && <div className="provider-app-actions"><button className="btn btn-outline btn-small" onClick={() => run(() => setApplicationStatus(app.id, "rejected"), "Bewerbung abgelehnt.")}>Ablehnen</button><button className="btn btn-primary btn-small" onClick={() => run(() => setApplicationStatus(app.id, "accepted"), "Bewerbung angenommen.")}>Annehmen <Check size={15} /></button></div>}</div>; })}{!apps.length && <EmptyInline text="Noch keine Bewerbungen eingegangen." />}</div></section>
+    <section className="dashboard-block"><SectionHeading title="Eingegangene Bewerbungen" description="Sieh dir Nachrichten an und verwalte den Bewerbungsstatus." /><div className="provider-app-list">{apps.map((app) => { const listing = listings.find((item) => item.id === app.listingId); return <div className="provider-app-card" key={app.id}><div className="provider-app-heading"><div className="applicant-avatar">{app.applicantName.slice(0,1)}</div><div><strong>{app.applicantName}</strong><span>{listing?.title || "Angebot"} · {dateLabel(app.createdAt)}</span></div><span className={"status-pill status-" + app.status}>{statusLabel(app.status)}</span></div><p className="applicant-message">„{app.message}“</p><ApplicationChat application={app} listing={listing} /><ReviewComposer application={app} listing={listing} />{app.status === "pending" && <div className="provider-app-actions"><button className="btn btn-outline btn-small" onClick={() => run(() => setApplicationStatus(app.id, "rejected"), "Bewerbung abgelehnt.")}>Ablehnen</button><button className="btn btn-primary btn-small" onClick={() => run(() => setApplicationStatus(app.id, "accepted"), "Bewerbung angenommen.")}>Annehmen <Check size={15} /></button></div>}</div>; })}{!apps.length && <EmptyInline text="Noch keine Bewerbungen eingegangen." />}</div></section>
     <section className="dashboard-block"><SectionHeading title={t("Stunden bestätigen")} description="Punkte werden erst nach deiner Bestätigung gutgeschrieben." /><div className="provider-app-list">{pendingHours.map((request) => { const listing = listings.find((item) => item.id === request.listingId); return <div className="provider-app-card" key={request.id}><div className="provider-app-heading"><div className="applicant-avatar"><Clock3 size={17} /></div><div><strong>{request.userName}</strong><span>{listing?.title} · {request.period}</span></div><span className="hours-number">{request.hours} Std.</span></div>{request.note && <p className="applicant-message">{request.note}</p>}<div className="provider-app-actions"><button className="btn btn-outline btn-small" onClick={() => run(() => decideHours(request.id, false), "Stundenmeldung abgelehnt.")}>Ablehnen</button><button className="btn btn-primary btn-small" onClick={() => run(() => decideHours(request.id, true), "Stunden bestätigt. Punkte wurden gutgeschrieben.")}>{t("Stunden bestätigen")} <Check size={15} /></button></div></div>; })}{!pendingHours.length && <EmptyInline text="Keine offenen Stundenbestätigungen." />}</div></section>
+  </div></div>;
+}
+
+function ApplicationChat({ application, listing }: { application: Application; listing?: Listing }) {
+  const { profile, messages, sendMessage, refreshMessages, mode } = usePlatform();
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [busy, setBusy] = useState(false);
+  const thread = messages.filter((message) => message.applicationId === application.id).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const otherName = profile?.id === application.applicantId ? (listing?.providerName || "Anbieter") : application.applicantName;
+
+  useEffect(() => {
+    if (!open || mode !== "supabase") return;
+    const refresh = () => { void refreshMessages().catch((error) => console.error("Chat konnte nicht aktualisiert werden:", error)); };
+    refresh();
+    const timer = window.setInterval(refresh, 10000);
+    return () => window.clearInterval(timer);
+  }, [open, mode, refreshMessages]);
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!draft.trim()) return;
+    setBusy(true);
+    try { await sendMessage(application.id, draft); setDraft(""); toast("Nachricht gesendet."); }
+    catch (error) { toast(error instanceof Error ? error.message : "Nachricht konnte nicht gesendet werden.", "error"); }
+    finally { setBusy(false); }
+  };
+
+  if (!profile || (profile.id !== application.applicantId && profile.id !== application.providerId)) return null;
+  return <div className="application-chat-wrap">
+    <button type="button" className="btn btn-outline btn-small" onClick={() => setOpen((value) => !value)}>{open ? "Chat schließen" : "Mit " + otherName + " chatten"} · {thread.length}</button>
+    {open && <div className="application-chat">
+      <div className="application-chat-messages" aria-live="polite">
+        {thread.length ? thread.map((message) => <article className={"application-chat-message " + (message.senderId === profile.id ? "mine" : "")} key={message.id}><div><strong>{message.senderId === profile.id ? "Du" : otherName}</strong><small>{dateLabel(message.createdAt.slice(0, 10))}</small></div><p>{message.body}</p></article>) : <p className="muted">Noch keine Nachrichten. Schreibe die erste Nachricht.</p>}
+      </div>
+      <form className="application-chat-form" onSubmit={submit}><textarea value={draft} onChange={(event) => setDraft(event.target.value)} rows={2} maxLength={2000} placeholder="Nachricht schreiben ..." required /><button className="btn btn-primary btn-small" disabled={busy || !draft.trim()}>{busy ? "Sendet ..." : "Senden"} <Send size={14} /></button></form>
+    </div>}
+  </div>;
+}
+
+function ReviewComposer({ application, listing }: { application: Application; listing?: Listing }) {
+  const { profile, reviews, createReview } = usePlatform();
+  const toast = useToast();
+  const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState("");
+  const [busy, setBusy] = useState(false);
+  if (!profile || application.status !== "completed" || (profile.id !== application.applicantId && profile.id !== application.providerId)) return null;
+  const existing = reviews.find((review) => review.applicationId === application.id && review.reviewerId === profile.id);
+  const revieweeName = profile.id === application.applicantId ? (listing?.providerName || "Anbieter") : application.applicantName;
+  if (existing) return <div className="review-existing"><span className="review-stars">{"★".repeat(existing.rating)}{"☆".repeat(5 - existing.rating)}</span><small>Du hast {revieweeName} bereits bewertet.</small></div>;
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    try { await createReview(application.id, rating, comment); toast("Bewertung veröffentlicht."); }
+    catch (error) { toast(error instanceof Error ? error.message : "Bewertung fehlgeschlagen.", "error"); }
+    finally { setBusy(false); }
+  };
+  return <form className="review-composer" onSubmit={submit}><strong>Wie zuverlässig war die Zusammenarbeit mit {revieweeName}?</strong><div className="review-composer-fields"><label>Bewertung<select value={rating} onChange={(event) => setRating(Number(event.target.value))}><option value={5}>5 – Sehr zuverlässig</option><option value={4}>4 – Zuverlässig</option><option value={3}>3 – In Ordnung</option><option value={2}>2 – Unzuverlässig</option><option value={1}>1 – Sehr unzuverlässig</option></select></label><label>Kommentar (optional)<textarea value={comment} onChange={(event) => setComment(event.target.value)} rows={2} maxLength={1000} placeholder="Sachliche Rückmeldung ..." /></label><button className="btn btn-primary btn-small" disabled={busy}>{busy ? "Speichert ..." : "Bewertung abgeben"}</button></div></form>;
+}
+
+function ReviewsPage() {
+  const { reviews } = usePlatform();
+  const average = reviews.length ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length : 0;
+  return <div className="page-wrap"><div className="container narrow-container"><div className="page-intro compact-intro"><div><span className="eyebrow green-eyebrow">Transparenz</span><h1>Bewertungs-<em>feed.</em></h1><p>Erfahrungen zu abgeschlossenen Einsätzen und zur Zuverlässigkeit der Beteiligten.</p></div></div>
+    <div className="stats-grid"><div className="stat-card"><div className="stat-icon"><Star /></div><span>Durchschnitt</span><strong>{reviews.length ? average.toFixed(1) + " / 5" : "–"}</strong></div><div className="stat-card"><div className="stat-icon"><ClipboardCheck /></div><span>Bewertungen</span><strong>{reviews.length}</strong></div></div>
+    <div className="review-feed">{reviews.map((review) => <article className="review-card" key={review.id}><div className="review-card-head"><strong>{review.revieweeName}</strong><span className="review-stars">{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</span></div><small>{review.listingTitle} · bewertet von {review.reviewerName} · {dateLabel(review.createdAt)}</small>{review.comment ? <p>{review.comment}</p> : <p className="muted">Ohne Kommentar bewertet.</p>}</article>)}{!reviews.length && <div className="empty-state"><div className="empty-icon"><Star /></div><h3>Noch keine Bewertungen</h3><p>Nach abgeschlossenen Einsätzen können sich Bewerber und Anbieter gegenseitig bewerten.</p></div>}</div>
   </div></div>;
 }
 
@@ -610,13 +684,37 @@ function CertificatesPage() {
 }
 
 function AdminPage() {
-  const { listings, reports, updateListing } = usePlatform();
+  const { listings, reports, reviews, updateListing, removeReview, reviewReport } = usePlatform();
   const toast = useToast();
-  const run = async (id: string) => { try { await updateListing(id, { status: "removed" }); toast("Angebot entfernt."); } catch (error) { toast(error instanceof Error ? error.message : "Aktion fehlgeschlagen.", "error"); } };
-  return <div className="page-wrap"><div className="container"><div className="page-intro"><div><span className="eyebrow green-eyebrow">{t("Plattformverwaltung")}</span><h1>{t("Admin-")}<em>{t("Bereich.")}</em></h1><p>{t("Prüfe gemeldete Inhalte und verwalte veröffentlichte Angebote.")}</p></div><span className="admin-access-tag"><ShieldCheck size={16} /> {t("Administratorzugang")}</span></div>
-    <div className="stats-grid"><div className="stat-card"><div className="stat-icon"><BriefcaseBusiness /></div><span>{t("Angebote")}</span><strong>{listings.length}</strong></div><div className="stat-card"><div className="stat-icon"><AlertTriangle /></div><span>{t("Offene Meldungen")}</span><strong>{reports.filter((r) => r.status === "open").length}</strong></div><div className="stat-card"><div className="stat-icon"><Eye /></div><span>{t("Aktive Inserate")}</span><strong>{listings.filter((l) => l.status === "active").length}</strong></div></div>
-    <section className="dashboard-block"><SectionHeading title="Gemeldete Inhalte" /><div className="provider-app-list">{reports.map((report) => <div className="provider-app-card" key={report.id}><strong>{listings.find((l) => l.id === report.listingId)?.title || "Angebot"}</strong><p>{report.reason}</p><small>{dateLabel(report.createdAt)}</small></div>)}{!reports.length && <EmptyInline text="Aktuell liegen keine Meldungen vor." />}</div></section>
-    <section className="dashboard-block"><SectionHeading title="Alle Inserate" /><div className="provider-list">{listings.filter((l) => !l.demo).map((listing) => <div className="provider-list-item" key={listing.id}><img src={listing.image} alt="" /><div className="provider-list-info"><strong>{listing.title}</strong><span>{listing.providerName} · {listing.city}</span></div><button className="btn btn-danger-outline btn-small" onClick={() => run(listing.id)}>{t("Entfernen")}</button></div>)}{!listings.some((l) => !l.demo) && <EmptyInline text="Aktuell keine echten Inserate in der Datenbank." />}</div></section>
+  const run = async (fn: () => Promise<void>, success: string) => {
+    try { await fn(); toast(success); }
+    catch (error) { toast(error instanceof Error ? error.message : "Aktion fehlgeschlagen.", "error"); }
+  };
+  return <div className="page-wrap"><div className="container">
+    <div className="page-intro"><div><span className="eyebrow green-eyebrow">{t("Plattformverwaltung")}</span><h1>{t("Admin-")}<em>{t("Bereich.")}</em></h1><p>{t("Prüfe gemeldete Inhalte und verwalte veröffentlichte Angebote.")}</p></div><span className="admin-access-tag"><ShieldCheck size={16} /> {t("Administratorzugang")}</span></div>
+    <div className="stats-grid"><div className="stat-card"><div className="stat-icon"><BriefcaseBusiness /></div><span>{t("Angebote")}</span><strong>{listings.filter((item) => !item.demo).length}</strong></div><div className="stat-card"><div className="stat-icon"><AlertTriangle /></div><span>{t("Offene Meldungen")}</span><strong>{reports.filter((report) => report.status === "open").length}</strong></div><div className="stat-card"><div className="stat-icon"><Star /></div><span>Bewertungen</span><strong>{reviews.length}</strong></div></div>
+    <section className="dashboard-block"><SectionHeading title="Gemeldete Inhalte" description="Prüfe Meldungen und entferne bei Bedarf das betroffene Angebot." /><div className="provider-app-list">
+      {reports.map((report) => {
+        const listing = listings.find((item) => item.id === report.listingId);
+        return <div className="provider-app-card" key={report.id}>
+          <div className="provider-app-heading"><strong>{listing?.title || "Angebot nicht mehr vorhanden"}</strong><span className={"status-pill " + (report.status === "open" ? "status-pending" : "status-neutral")}>{report.status === "open" ? "Offen" : "Geprüft"}</span></div>
+          <p>{report.reason}</p><small>{dateLabel(report.createdAt)}</small>
+          <div className="provider-app-actions">
+            {report.status === "open" && <button className="btn btn-outline btn-small" onClick={() => void run(() => reviewReport(report.id), "Meldung als geprüft markiert.")}>Als geprüft markieren</button>}
+            {listing && listing.status !== "removed" && <button className="btn btn-danger-outline btn-small" onClick={() => void run(() => updateListing(listing.id, { status: "removed" }), "Angebot entfernt.")}>Angebot entfernen</button>}
+          </div>
+        </div>;
+      })}
+      {!reports.length && <EmptyInline text="Aktuell liegen keine Meldungen vor." />}
+    </div></section>
+    <section className="dashboard-block"><SectionHeading title="Alle Inserate" description="Entferne problematische oder unangebrachte Veröffentlichungen." /><div className="provider-list">
+      {listings.filter((item) => !item.demo && item.status !== "removed").map((listing) => <div className="provider-list-item" key={listing.id}><img src={listing.image} alt="" /><div className="provider-list-info"><strong>{listing.title}</strong><span>{listing.providerName} · {listing.city}</span></div><button className="btn btn-danger-outline btn-small" onClick={() => { if (window.confirm("Dieses Angebot wirklich aus der öffentlichen Plattform entfernen?")) void run(() => updateListing(listing.id, { status: "removed" }), "Angebot entfernt."); }}>{t("Entfernen")}</button></div>)}
+      {!listings.some((item) => !item.demo && item.status !== "removed") && <EmptyInline text="Aktuell keine aktiven Inserate in der Datenbank." />}
+    </div></section>
+    <section className="dashboard-block"><SectionHeading title="Bewertungen moderieren" description="Entferne beleidigende, persönliche oder sachfremde Bewertungen." /><div className="provider-app-list">
+      {reviews.map((review) => <div className="provider-app-card" key={review.id}><div className="review-card-head"><strong>{review.revieweeName}</strong><span className="review-stars">{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</span></div><small>{review.listingTitle} · von {review.reviewerName} · {dateLabel(review.createdAt)}</small>{review.comment && <p>{review.comment}</p>}<div className="provider-app-actions"><button className="btn btn-danger-outline btn-small" onClick={() => { if (window.confirm("Diese Bewertung endgültig löschen?")) void run(() => removeReview(review.id), "Bewertung gelöscht."); }}>Bewertung löschen</button></div></div>)}
+      {!reviews.length && <EmptyInline text="Noch keine Bewertungen vorhanden." />}
+    </div></section>
   </div></div>;
 }
 
