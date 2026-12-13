@@ -244,7 +244,18 @@ const entries: Record<string, [string, string, string, string]> = {
   "Dein Profil wurde gespeichert.": ["Your profile has been saved.", "Ton profil a été enregistré.", "Il tuo profilo è stato salvato.", "Tu perfil se ha guardado."],
   "Änderungen speichern": ["Save changes", "Enregistrer les modifications", "Salva le modifiche", "Guardar cambios"],
   "Bitte melde dich zuerst an.": ["Please sign in first.", "Connecte-toi d'abord.", "Accedi prima.", "Inicia sesión primero."],
-  "Du benötigst ein Anbieterprofil.": ["You need a publisher profile.", "Tu as besoin d'un profil organisateur.", "È necessario un profilo organizzatore.", "Necesitas un perfil de organización."]
+  "Du benötigst ein Anbieterprofil.": ["You need a publisher profile.", "Tu as besoin d'un profil organisateur.", "È necessario un profilo organizzatore.", "Necesitas un perfil de organización."],
+  "Profilbild hochladen": ["Upload profile picture", "Téléverser une photo de profil", "Carica immagine del profilo", "Subir foto de perfil"],
+  "Profilbild-Vorschau": ["Profile picture preview", "Aperçu de la photo de profil", "Anteprima immagine profilo", "Vista previa de la foto de perfil"],
+  "JPG, PNG oder WebP · maximal 2 MB": ["JPG, PNG or WebP · maximum 2 MB", "JPG, PNG ou WebP · 2 Mo maximum", "JPG, PNG o WebP · massimo 2 MB", "JPG, PNG o WebP · máximo 2 MB"],
+  "Bitte lade ein JPG-, PNG- oder WebP-Bild hoch.": ["Please upload a JPG, PNG or WebP image.", "Téléverse une image JPG, PNG ou WebP.", "Carica un'immagine JPG, PNG o WebP.", "Sube una imagen JPG, PNG o WebP."],
+  "Das Profilbild darf maximal 2 MB groß sein.": ["The profile picture must be no larger than 2 MB.", "La photo de profil ne doit pas dépasser 2 Mo.", "L'immagine del profilo non deve superare 2 MB.", "La foto de perfil no puede superar los 2 MB."],
+  "Profilbild-Upload fehlgeschlagen: ": ["Profile picture upload failed: ", "Échec du téléversement de la photo : ", "Caricamento immagine profilo non riuscito: ", "Error al subir la foto de perfil: "],
+  "Profilbild hochgeladen. Speichere anschließend deine Änderungen.": ["Profile picture uploaded. Save your changes afterwards.", "Photo téléversée. Enregistre ensuite tes modifications.", "Immagine caricata. Salva le modifiche.", "Foto subida. Guarda los cambios a continuación."],
+  "Profilbild für die lokale Demo geladen. Speichere anschließend deine Änderungen.": ["Profile picture loaded for the local demo. Save your changes afterwards.", "Photo chargée pour la démo locale. Enregistre ensuite tes modifications.", "Immagine caricata per la demo locale. Salva le modifiche.", "Foto cargada para la demo local. Guarda los cambios a continuación."],
+  "Profilbild konnte nicht gelesen werden.": ["The profile picture could not be read.", "Impossible de lire la photo de profil.", "Impossibile leggere l'immagine del profilo.", "No se pudo leer la foto de perfil."],
+  "Du wurdest abgemeldet.": ["You have been signed out.", "Tu as été déconnecté.", "Hai effettuato la disconnessione.", "Has cerrado sesión."],
+  "Abmelden fehlgeschlagen.": ["Sign-out failed.", "Échec de la déconnexion.", "Disconnessione non riuscita.", "Error al cerrar sesión."]
 };
 
 const index: Record<Language, Record<string, string>> = { de: {}, en: {}, fr: {}, it: {}, es: {} };
