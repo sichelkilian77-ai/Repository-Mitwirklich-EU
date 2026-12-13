@@ -243,6 +243,9 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
       const { data: row, error } = await client.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
       if (error || !row || !active) {
         if (error) console.error("Profil konnte nicht geladen werden:", error.message);
+        if (active) {
+          try { await loadPublicListings(); } catch (loadError) { console.error("Öffentliche Angebote konnten nicht geladen werden:", loadError); }
+        }
         return;
       }
       try { await loadRemote(profileFromRow(row)); }
