@@ -172,21 +172,6 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  useEffect(() => {
-    const client = supabase;
-    if (!client) return;
-    // Keep an already-open browser in sync with listings and incoming applications.
-    // RLS determines which rows each account is allowed to see.
-    const timer = window.setInterval(() => {
-      if (data.profile) {
-        void loadRemote(data.profile).catch((error) => console.error("Cloud-Daten konnten nicht aktualisiert werden:", error));
-      } else {
-        void loadPublicListings().catch((error) => console.error("Öffentliche Angebote konnten nicht aktualisiert werden:", error));
-      }
-    }, 15000);
-    return () => window.clearInterval(timer);
-  }, [data.profile, loadPublicListings, loadRemote]);
-
   const loadRemote = useCallback(async (profile: UserProfile) => {
     const client = supabase;
     if (!client) return;
@@ -230,6 +215,21 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
       reviews: (reviews.data ?? []).map((row: any) => reviewFromRow(row))
     }));
   }, []);
+
+  useEffect(() => {
+    const client = supabase;
+    if (!client) return;
+    // Keep an already-open browser in sync with listings and incoming applications.
+    // RLS determines which rows each account is allowed to see.
+    const timer = window.setInterval(() => {
+      if (data.profile) {
+        void loadRemote(data.profile).catch((error) => console.error("Cloud-Daten konnten nicht aktualisiert werden:", error));
+      } else {
+        void loadPublicListings().catch((error) => console.error("Öffentliche Angebote konnten nicht aktualisiert werden:", error));
+      }
+    }, 15000);
+    return () => window.clearInterval(timer);
+  }, [data.profile, loadPublicListings, loadRemote]);
 
   useEffect(() => {
     const client = supabase;
