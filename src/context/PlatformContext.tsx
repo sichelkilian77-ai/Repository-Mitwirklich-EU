@@ -7,7 +7,7 @@ type PlatformContextValue = PlatformState & {
   loading: boolean;
   mode: "demo" | "supabase";
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (input: Omit<UserProfile, "id"> & { password: string }) => Promise<void>;
+  signUp: (input: Omit<UserProfile, "id"> & { password: string }) => Promise<{ requiresEmailConfirmation: boolean }>;
   signOut: () => Promise<void>;
   updateProfile: (input: Partial<UserProfile>) => Promise<void>;
   createListing: (input: Omit<Listing, "id" | "createdAt" | "views" | "providerId" | "providerName" | "status" | "demo">) => Promise<void>;
@@ -148,6 +148,112 @@ function profilePayload(profile: UserProfile) {
   };
 }
 
+type AuthUserLike = {
+  id: string;
+  email?: string | null;
+  user_metadata?: Record<string, unknown> | null;
+};
+
+function profileFromAuthUser(user: AuthUserLike, fallback: Partial<UserProfile> = {}): UserProfile {
+  const metadata = user.user_metadata ?? {};
+  const textValue = (key: string, fallbackValue = "") =>
+    typeof metadata[key] === "string" ? String(metadata[key]) : fallbackValue;
+  const arrayValue = (key: string, fallbackValue: string[] = []) =>
+    Array.isArray(metadata[key])
+      ? (metadata[key] as unknown[]).filter((value): value is string => typeof value === "string").slice(0, 30)
+      : fallbackValue;
+
+  return {
+    id: user.id,
+    email: user.email ?? fallback.email ?? "",
+    firstName: textValue("firstName", fallback.firstName ?? "Neues Mitglied"),
+    lastName: textValue("lastName", fallback.lastName ?? ""),
+    city: textValue("city", fallback.city ?? ""),
+    ageGroup: textValue("ageGroup", fallback.ageGroup ?? ""),
+    role: metadata.role === "provider" || fallback.role === "provider" ? "provider" : "volunteer",
+    interests: arrayValue("interests", fallback.interests ?? []),
+    skills: arrayValue("skills", fallback.skills ?? []),
+    availability: arrayValue("availability", fallback.availability ?? ["Nachmittags"]),
+    experience: textValue("experience", fallback.experience ?? ""),
+    preferredHours: Number.isFinite(Number(metadata.preferredHours))
+      ? Number(metadata.preferredHours)
+      : fallback.preferredHours ?? 4,
+    providerName: textValue("providerName", fallback.providerName ?? "") || undefined,
+    providerDescription: textValue("providerDescription", fallback.providerDescription ?? "") || undefined,
+    website: textValue("website", fallback.website ?? "") || undefined,
+    avatarUrl: textValue("avatarUrl", fallback.avatarUrl ?? "") || undefined
+  };
+}
+
+async function ensureAuthProfile(
+  client: NonNullable<typeof supabase>,
+  user: AuthUserLike,
+  fallback: Partial<UserProfile> = {}
+): Promise<UserProfile> {
+  const { data: existing, error: readError } = await client
+    .from("profiles")
+    .select("*")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (readError) throw readError;
+  if (existing) return profileFromRow(existing);
+
+  // This repairs accounts that were created before the profile trigger/migration existed.
+  // RLS still limits the insert to the currently authenticated user's own id.
+  const profile = profileFromAuthUser(user, fallback);
+  const { data: inserted, error: insertError } = await client
+    .from("profiles")
+    .insert(profilePayload(profile))
+    .select("*")
+    .single();
+
+  if (!insertError && inserted) return profileFromRow(inserted);
+
+  // A concurrent auth-state callback may have created the same profile first.
+  const { data: retried, error: retryError } = await client
+    .from("profiles")
+    .select("*")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (!retryError && retried) return profileFromRow(retried);
+  throw insertError ?? retryError ?? new Error("Dein Profil konnte nicht eingerichtet werden.");
+}
+
+function friendlyAuthError(error: unknown, action: "signup" | "signin"): string {
+  const authError = error as { message?: unknown; code?: unknown };
+  const message = typeof authError?.message === "string" ? authError.message : "";
+  const code = typeof authError?.code === "string" ? authError.code : "";
+  const normalized = (code + " " + message).toLowerCase();
+
+  if (normalized.includes("over_email_send_rate_limit") || normalized.includes("email rate limit") || normalized.includes("email rate exceeded")) {
+    return "Supabase hat den Versand von Bestätigungsmails vorübergehend begrenzt. Das Limit gilt für das gesamte Projekt. Prüfe unter Supabase → Authentication → Users, ob das Konto bereits angelegt wurde. Starte vorerst keine weiteren Registrierungsversuche.";
+  }
+  if (normalized.includes("email_address_not_authorized")) {
+    return "Der integrierte Supabase-Mailversand ist nur für freigegebene Team-Adressen gedacht. Für andere E-Mail-Adressen muss ein eigener SMTP-Mailversand eingerichtet oder die E-Mail-Bestätigung für einen begrenzten Prototyp-Test deaktiviert werden.";
+  }
+  if (normalized.includes("email_not_confirmed")) {
+    return "Deine E-Mail-Adresse ist noch nicht bestätigt. Öffne zuerst den Bestätigungslink aus der E-Mail und melde dich danach hier an.";
+  }
+  if (normalized.includes("invalid_credentials") || normalized.includes("invalid login credentials")) {
+    return "E-Mail-Adresse oder Passwort stimmen nicht. Prüfe auch, ob du dein Konto bereits über den Bestätigungslink aktiviert hast.";
+  }
+  if (normalized.includes("user already registered") || normalized.includes("already been registered")) {
+    return "Für diese E-Mail-Adresse gibt es bereits ein Konto. Melde dich über „Anmelden“ an.";
+  }
+  if (normalized.includes("weak_password") || normalized.includes("password should be")) {
+    return "Das Passwort erfüllt die Sicherheitsanforderungen von Supabase nicht. Verwende ein längeres Passwort mit mindestens 8 Zeichen.";
+  }
+  if (normalized.includes("invalid email") || normalized.includes("email_address_invalid")) {
+    return "Bitte gib eine gültige E-Mail-Adresse ein, zum Beispiel name@beispiel.de.";
+  }
+
+  return message || (action === "signup"
+    ? "Die Registrierung konnte nicht abgeschlossen werden. Bitte prüfe die Supabase-Authentifizierung und versuche es später erneut."
+    : "Die Anmeldung war nicht erfolgreich. Bitte prüfe deine Zugangsdaten und die E-Mail-Bestätigung.");
+}
+
 export function PlatformProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<PlatformState>(readInitial);
   const [loading, setLoading] = useState(false);
@@ -235,23 +341,23 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
     const client = supabase;
     if (!client) return;
     let active = true;
-    const loadForSession = async (session: { user: { id: string } } | null) => {
+    const loadForSession = async (session: { user: AuthUserLike } | null) => {
       if (!session) {
         setData((current) => ({ ...current, profile: null }));
         localStorage.removeItem(USER_KEY);
         try { await loadPublicListings(); } catch (error) { console.error("Öffentliche Angebote konnten nicht geladen werden:", error); }
         return;
       }
-      const { data: row, error } = await client.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
-      if (error || !row || !active) {
-        if (error) console.error("Profil konnte nicht geladen werden:", error.message);
+      if (!active) return;
+      try {
+        const profile = await ensureAuthProfile(client, session.user);
+        if (active) await loadRemote(profile);
+      } catch (error) {
+        console.error("Profil oder Cloud-Daten konnten nicht geladen werden:", error);
         if (active) {
           try { await loadPublicListings(); } catch (loadError) { console.error("Öffentliche Angebote konnten nicht geladen werden:", loadError); }
         }
-        return;
       }
-      try { await loadRemote(profileFromRow(row)); }
-      catch (error) { console.error("Daten konnten nicht geladen werden:", error); }
     };
 
     client.auth.getSession().then(({ data: sessionData }) => {
@@ -267,21 +373,28 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
     setLoading(true);
     try {
       if (supabase) {
-        const { data: result, error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        const { data: row, error: profileError } = await supabase.from("profiles").select("*").eq("id", result.user.id).single();
-        if (profileError) throw profileError;
-        await loadRemote(profileFromRow(row));
+        const { data: result, error } = await supabase.auth.signInWithPassword({
+          email: email.trim().toLowerCase(),
+          password
+        });
+        if (error) throw new Error(friendlyAuthError(error, "signin"));
+        if (!result.user) throw new Error("Supabase hat keinen Benutzer zurückgegeben.");
+        const profile = await ensureAuthProfile(supabase, result.user);
+        await loadRemote(profile);
         return;
       }
+      const normalizedEmail = email.trim().toLowerCase();
       const saved = localStorage.getItem(USER_KEY);
       const currentProfile = saved ? JSON.parse(saved) as UserProfile : null;
-      const existing = getDemoProfiles().find((item) => item.email.toLowerCase() === email.toLowerCase());
-      const profile = existing || (currentProfile && currentProfile.email.toLowerCase() === email.toLowerCase()
+      const existing = getDemoProfiles().find((item) => item.email.toLowerCase() === normalizedEmail);
+      const profile = existing || (currentProfile && currentProfile.email.toLowerCase() === normalizedEmail
         ? currentProfile
-        : { id: id(), email, firstName: "Demo", lastName: "Nutzer", city: "Stuttgart", ageGroup: "18-24", role: "volunteer" as Role, interests: ["Sport", "Soziales"], skills: ["Teamarbeit"], availability: ["Nachmittags"], experience: "", preferredHours: 4 });
+        : { id: id(), email: normalizedEmail, firstName: "Demo", lastName: "Nutzer", city: "Stuttgart", ageGroup: "18-24", role: "volunteer" as Role, interests: ["Sport", "Soziales"], skills: ["Teamarbeit"], availability: ["Nachmittags"], experience: "", preferredHours: 4 });
       setData((current) => ({ ...current, profile }));
       saveDemoProfile(profile);
+    } catch (error) {
+      if (error instanceof Error && error.message !== "Invalid login credentials") throw error;
+      throw new Error(friendlyAuthError(error, "signin"));
     } finally { setLoading(false); }
   }, [loadRemote]);
 
@@ -289,22 +402,52 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
     setLoading(true);
     try {
       const { password, ...details } = input;
+      const normalizedEmail = details.email.trim().toLowerCase();
       if (supabase) {
-        const { data: result, error } = await supabase.auth.signUp({ email: details.email, password });
-        if (error) throw error;
-        if (!result.user) throw new Error("Registrierung fehlgeschlagen.");
-        const profile: UserProfile = { ...details, id: result.user.id };
-        const { error: saveError } = await supabase.from("profiles").insert(profilePayload(profile));
-        if (saveError) throw saveError;
-        setData((current) => ({ ...current, profile }));
-        localStorage.setItem(USER_KEY, JSON.stringify(profile));
-      } else {
-        const profile: UserProfile = { ...details, id: id() };
-        setData((current) => ({ ...current, profile }));
-        saveDemoProfile(profile);
+        const { data: result, error } = await supabase.auth.signUp({
+          email: normalizedEmail,
+          password,
+          options: {
+            data: {
+              firstName: details.firstName.trim(),
+              lastName: details.lastName.trim(),
+              city: details.city.trim(),
+              ageGroup: details.ageGroup,
+              role: details.role === "provider" ? "provider" : "volunteer",
+              interests: details.interests,
+              skills: details.skills,
+              availability: details.availability,
+              experience: details.experience,
+              preferredHours: details.preferredHours,
+              providerName: details.providerName ?? null,
+              providerDescription: details.providerDescription ?? null
+            }
+          }
+        });
+        if (error) throw new Error(friendlyAuthError(error, "signup"));
+        if (!result.user) throw new Error("Supabase hat keinen Benutzer zurückgegeben.");
+        if (result.user.identities?.length === 0) {
+          throw new Error("Für diese E-Mail-Adresse gibt es möglicherweise bereits ein Konto. Bitte melde dich an.");
+        }
+
+        // With Confirm Email enabled Supabase intentionally returns no session.
+        // The user must confirm the email before the app can create a signed-in session.
+        if (!result.session) return { requiresEmailConfirmation: true };
+
+        const profile = await ensureAuthProfile(supabase, result.user, details);
+        await loadRemote(profile);
+        return { requiresEmailConfirmation: false };
       }
+
+      const profile: UserProfile = { ...details, email: normalizedEmail, id: id() };
+      setData((current) => ({ ...current, profile }));
+      saveDemoProfile(profile);
+      return { requiresEmailConfirmation: false };
+    } catch (error) {
+      if (error instanceof Error && error.message !== "Invalid login credentials") throw error;
+      throw new Error(friendlyAuthError(error, "signup"));
     } finally { setLoading(false); }
-  }, []);
+  }, [loadRemote]);
 
   const signOut = useCallback(async () => {
     if (supabase) {
