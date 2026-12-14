@@ -13,7 +13,7 @@ Die Anwendung enthält einen nutzbaren lokalen Demo-Modus und eine vorbereitete 
 - Responsive Startseite, Kategorien und Angebotsübersicht.
 - Stichwort-, Standort- und Kategorie-Suche sowie Filter nach Zeitaufwand.
 - Angebotsdetails und Bewerbungen mit Nachricht und Status.
-- Registrierung und Login mit Volunteer- und Provider-Rolle.
+- Registrierung und Login mit Volunteer- und Provider-Rolle; E-Mail-Bestätigung mit verständlichem Status und Profilerstellung über einen Datenbank-Trigger.
 - Demo-Modus mit lokaler Speicherung im Browser.
 - Profile mit Interessen, Fähigkeiten, Erfahrungen und Verfügbarkeit.
 - Regelbasiertes Matching (Interessen 35 %, Fähigkeiten 20 %, bisherige Tätigkeiten 20 %, Standort 15 %, Verfügbarkeit 10 %).
@@ -22,6 +22,9 @@ Die Anwendung enthält einen nutzbaren lokalen Demo-Modus und eine vorbereitete 
 - PDF-Export eines Engagement-Nachweises mit Stunden, Punkten, Tätigkeiten, Anbieter und Ausstellungsdatum.
 - Meldefunktion und Admin-Oberfläche zur Moderation.
 - Datenschutz- und Impressumsseiten als deutlich markierte Entwürfe.
+- Sprachumschaltung (Deutsch, Englisch, Französisch, Italienisch, Spanisch) und Profilbilder.
+- Privater Bewerbungschat, gegenseitige Bewertungen nach abgeschlossenen Einsätzen und Admin-Moderation.
+- Öffentliche Cloud-Angebote ohne Anmeldung sowie automatische Aktualisierung geöffneter Browser.
 
 ## Technologien
 
@@ -89,9 +92,9 @@ Die Registrierung erzeugt Volunteer- oder Provider-Konten. Ein Admin-Konto wird 
 ## Supabase-Einrichtung
 
 1. Erstelle ein neues Supabase-Projekt.
-2. Öffne SQL Editor und führe die Migrationen in dieser Reihenfolge aus: `0001_init.sql`, `0002_security_hardening.sql`, `0003_profile_avatars_and_member_listings.sql`, `0004_public_listings_read_policy.sql` und `0005_messaging_reviews_moderation.sql`.
+2. Öffne SQL Editor und führe die Migrationen in dieser Reihenfolge aus: `0001_init.sql`, `0002_security_hardening.sql`, `0003_profile_avatars_and_member_listings.sql`, `0004_public_listings_read_policy.sql` und `0005_messaging_reviews_moderation.sql` und `0006_auth_profile_bootstrap.sql`.
 
-Die dritte Migration ergänzt Profilbild-Uploads (Supabase-Storage-Bucket `profile-avatars`) und erlaubt auch Volunteer-Konten, eigene Ehrenamtspositionen zu veröffentlichen. Ohne diese Migration funktionieren diese beiden Supabase-Funktionen nicht. Die vierte Migration stellt sicher, dass aktive Inserate für alle Besucher und angemeldeten Mitglieder sichtbar sind. Die fünfte Migration erstellt private Bewerbungschats mit Teilnehmer-RLS sowie öffentliche, gegenseitige Verlässlichkeitsbewertungen für abgeschlossene Einsätze. Administratoren dürfen Bewertungen löschen; Inserate können sie weiterhin entfernen, ohne Bewerbungs- und Stundenhistorien zu löschen. Die App lädt öffentliche Inserate auch ohne Anmeldung und aktualisiert Cloud-Inhalte in geöffneten Browsern regelmäßig.
+Die dritte Migration ergänzt Profilbild-Uploads (Supabase-Storage-Bucket `profile-avatars`) und erlaubt auch Volunteer-Konten, eigene Ehrenamtspositionen zu veröffentlichen. Ohne diese Migration funktionieren diese beiden Supabase-Funktionen nicht. Die vierte Migration stellt sicher, dass aktive Inserate für alle Besucher und angemeldeten Mitglieder sichtbar sind. Die fünfte Migration erstellt private Bewerbungschats mit Teilnehmer-RLS sowie öffentliche, gegenseitige Verlässlichkeitsbewertungen für abgeschlossene Einsätze. Administratoren dürfen Bewertungen löschen; Inserate können sie weiterhin entfernen, ohne Bewerbungs- und Stundenhistorien zu löschen. Die sechste Migration legt Profile serverseitig beim Auth-Registrierungsvorgang an und ergänzt fehlende Profile für bereits angelegte Auth-Konten. Die App lädt öffentliche Inserate auch ohne Anmeldung und aktualisiert Cloud-Inhalte in geöffneten Browsern regelmäßig.
 3. Kopiere .env.example nach .env.local.
 4. Trage Projekt-URL und den öffentlichen anon/publishable Key ein:
 
@@ -100,7 +103,11 @@ Die dritte Migration ergänzt Profilbild-Uploads (Supabase-Storage-Bucket `profi
 
 5. Starte die Anwendung neu (npm run dev).
 
-Für einen schnellen Seminarkurs-Prototyp kann in Supabase unter Authentication → Providers → Email die E-Mail-Bestätigung für Testkonten deaktiviert werden. Bei aktivierter Bestätigung benötigt der Registrierungsablauf noch eine bestätigungsorientierte UX (die Anmeldung nach Bestätigung funktioniert über den Login-Bildschirm).
+Die App überträgt die Profildaten als Auth-Metadaten an Supabase. Bei aktivierter E-Mail-Bestätigung wird das Konto zunächst angelegt, aber noch keine Sitzung erzeugt; die Oberfläche zeigt deshalb eine Bestätigungsmeldung und leitet nicht fälschlich ins Dashboard weiter. Das Profil wird durch Migration 0006 serverseitig angelegt. Nach Klick auf den Bestätigungslink kann sich die Person anmelden.
+
+Für die GitHub-Pages-Adresse muss unter Authentication → URL Configuration die Site URL auf `https://sichelkilian77-ai.github.io/Repository-Mitwirklich-EU/` gesetzt und diese Adresse als Redirect URL erlaubt sein. Die Bestätigungsmail führt dann zurück zur Plattform.
+
+Hinweis zum Supabase-Test-Mailversand: Der integrierte Maildienst ist kein regulärer Versanddienst. Er erlaubt standardmäßig nur 2 Auth-E-Mails pro Stunde für das gesamte Projekt und beschränkt Empfänger auf freigegebene Team-Adressen. Für echte externe Testadressen ist eigener SMTP-Versand nötig. Für eine geschlossene Schul-Demo kann „Confirm email“ vorübergehend deaktiviert werden; dadurch werden E-Mail-Adressen nicht verifiziert. Vor einem öffentlichen Start muss die Bestätigung wieder aktiviert und ein eigener Mailversand eingerichtet werden.
 
 **Niemals** service_role- oder Secret-Keys in .env.local, Frontend-Code, GitHub oder Browsercode hinterlegen. Der Browser darf nur den öffentlichen anon/publishable Key verwenden.
 
