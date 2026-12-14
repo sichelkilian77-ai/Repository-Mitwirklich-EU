@@ -59,7 +59,7 @@ export function Header() {
           </div>}
         </> : <>
           <Link className="login-link" to="/login">{t("Anmelden")}</Link>
-          <Link className="btn btn-primary btn-small" to="/registrieren">{t("Registrieren")}</Link>
+          <Link className="btn btn-primary btn-small header-register" to="/registrieren">{t("Registrieren")}</Link>
         </>}
         <button className="mobile-menu-btn" aria-label={mobileOpen ? "Menü schließen" : "Menü öffnen"} onClick={() => setMobileOpen((open) => !open)}>
           {mobileOpen ? <X /> : <Menu />}
