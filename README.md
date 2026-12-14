@@ -92,7 +92,7 @@ Die Registrierung erzeugt Volunteer- oder Provider-Konten. Ein Admin-Konto wird 
 ## Supabase-Einrichtung
 
 1. Erstelle ein neues Supabase-Projekt.
-2. Öffne SQL Editor und führe die Migrationen in dieser Reihenfolge aus: `0001_init.sql`, `0002_security_hardening.sql`, `0003_profile_avatars_and_member_listings.sql`, `0004_public_listings_read_policy.sql` und `0005_messaging_reviews_moderation.sql` und `0006_auth_profile_bootstrap.sql`.
+2. Öffne SQL Editor und führe die Migrationen in dieser Reihenfolge aus: `0001_init.sql`, `0002_security_hardening.sql`, `0003_profile_avatars_and_member_listings.sql`, `0004_public_listings_read_policy.sql`, `0005_messaging_reviews_moderation.sql` und `0006_auth_profile_bootstrap.sql`.
 
 Die dritte Migration ergänzt Profilbild-Uploads (Supabase-Storage-Bucket `profile-avatars`) und erlaubt auch Volunteer-Konten, eigene Ehrenamtspositionen zu veröffentlichen. Ohne diese Migration funktionieren diese beiden Supabase-Funktionen nicht. Die vierte Migration stellt sicher, dass aktive Inserate für alle Besucher und angemeldeten Mitglieder sichtbar sind. Die fünfte Migration erstellt private Bewerbungschats mit Teilnehmer-RLS sowie öffentliche, gegenseitige Verlässlichkeitsbewertungen für abgeschlossene Einsätze. Administratoren dürfen Bewertungen löschen; Inserate können sie weiterhin entfernen, ohne Bewerbungs- und Stundenhistorien zu löschen. Die sechste Migration legt Profile serverseitig beim Auth-Registrierungsvorgang an und ergänzt fehlende Profile für bereits angelegte Auth-Konten. Die App lädt öffentliche Inserate auch ohne Anmeldung und aktualisiert Cloud-Inhalte in geöffneten Browsern regelmäßig.
 3. Kopiere .env.example nach .env.local.
