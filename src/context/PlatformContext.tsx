@@ -7,7 +7,7 @@ type PlatformContextValue = PlatformState & {
   loading: boolean;
   mode: "demo" | "supabase";
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (input: Omit<UserProfile, "id"> & { password: string }) => Promise<void>;
+  signUp: (input: Omit<UserProfile, "id"> & { password: string }) => Promise<boolean>;
   signOut: () => Promise<void>;
   updateProfile: (input: Partial<UserProfile>) => Promise<void>;
   createListing: (input: Omit<Listing, "id" | "createdAt" | "views" | "providerId" | "providerName" | "status" | "demo">) => Promise<void>;
@@ -267,7 +267,7 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
     setLoading(true);
     try {
       if (supabase) {
-        const { data: result, error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data: result, error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
         if (error) throw error;
         const { data: row, error: profileError } = await supabase.from("profiles").select("*").eq("id", result.user.id).single();
         if (profileError) throw profileError;
@@ -290,21 +290,59 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
     try {
       const { password, ...details } = input;
       if (supabase) {
-        const { data: result, error } = await supabase.auth.signUp({ email: details.email, password });
+        const email = details.email.trim().toLowerCase();
+        const metadata = {
+          firstName: details.firstName.trim(),
+          lastName: details.lastName.trim(),
+          city: details.city.trim(),
+          ageGroup: details.ageGroup,
+          // Public registration can create volunteer/provider accounts, never administrators.
+          role: details.role === "provider" ? "provider" : "volunteer",
+          interests: details.interests,
+          skills: details.skills,
+          availability: details.availability,
+          experience: details.experience,
+          preferredHours: details.preferredHours,
+          providerName: details.providerName ?? null,
+          providerDescription: details.providerDescription ?? null
+        };
+        const { data: result, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { data: metadata }
+        });
         if (error) throw error;
-        if (!result.user) throw new Error("Registrierung fehlgeschlagen.");
-        const profile: UserProfile = { ...details, id: result.user.id };
-        const { error: saveError } = await supabase.from("profiles").insert(profilePayload(profile));
-        if (saveError) throw saveError;
-        setData((current) => ({ ...current, profile }));
-        localStorage.setItem(USER_KEY, JSON.stringify(profile));
-      } else {
-        const profile: UserProfile = { ...details, id: id() };
-        setData((current) => ({ ...current, profile }));
-        saveDemoProfile(profile);
+        if (!result.user) throw new Error("Supabase hat kein Benutzerkonto zurückgegeben.");
+        if (Array.isArray(result.user.identities) && result.user.identities.length === 0) {
+          throw new Error("Für diese E-Mail-Adresse existiert möglicherweise bereits ein Konto. Melde dich an oder setze dein Passwort zurück.");
+        }
+
+        // With email confirmation enabled, Supabase deliberately returns no session.
+        // The database trigger creates the profile; the user must confirm the email first.
+        if (!result.session) {
+          setData((current) => ({ ...current, profile: null }));
+          localStorage.removeItem(USER_KEY);
+          return true;
+        }
+
+        const { data: row, error: profileError } = await supabase
+          .from("profiles")
+          .select("*")
+          .eq("id", result.user.id)
+          .single();
+        if (profileError || !row) {
+          throw new Error("Dein Konto wurde angelegt, aber das Profil fehlt. Bitte führe zuerst die Supabase-Migration 0006 (Auth-Profil-Trigger) aus.");
+        }
+        await loadRemote(profileFromRow(row));
+        return false;
       }
+
+      const profile: UserProfile = { ...details, id: id() };
+      setData((current) => ({ ...current, profile }));
+      saveDemoProfile(profile);
+      return false;
     } finally { setLoading(false); }
-  }, []);
+  }, [loadRemote]);
 
   const signOut = useCallback(async () => {
     if (supabase) {
