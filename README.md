@@ -100,6 +100,15 @@ Die dritte Migration ergänzt Profilbild-Uploads (Supabase-Storage-Bucket `profi
 
 5. Starte die Anwendung neu (npm run dev).
 
+### Weiterleitungsadresse für Bestätigungsmails
+
+Öffne in Supabase **Authentication → URL Configuration**:
+- Setze **Site URL** auf `https://sichelkilian77-ai.github.io/Repository-Mitwirklich-EU/`.
+- Ergänze unter **Redirect URLs** `https://sichelkilian77-ai.github.io/Repository-Mitwirklich-EU/**`.
+- Für lokale Entwicklung kannst du zusätzlich `http://localhost:5173/**` freigeben.
+
+Die App übergibt die aktuelle Basisadresse beim Registrieren als `emailRedirectTo`. Ohne Freigabe in Supabase kann die Bestätigungsmail nicht zuverlässig zur App zurückführen.
+
 Migration 0006 ist für die Registrierung erforderlich: Sie erstellt das Profil über einen sicheren Datenbank-Trigger, sobald Supabase Auth ein Konto anlegt. Das funktioniert auch bei aktivierter E-Mail-Bestätigung. In diesem Fall zeigt die App nach der Registrierung den nächsten Schritt an; der Nutzer bestätigt den Link aus seiner E-Mail und meldet sich anschließend regulär an. Die Migration ergänzt außerdem fehlende Profile bereits angelegter Auth-Benutzer, ohne vorhandene Profile zu überschreiben.
 
 Der integrierte Supabase-E-Mail-Dienst besitzt ein projektweites Versandlimit. Bei zu vielen Versuchen kann daher vorübergehend `Email rate exceeded` erscheinen; dieser Versandfehler lässt sich nicht durch Frontend-Code umgehen. Für zuverlässigen E-Mail-Versand muss ein eigener SMTP-Maildienst in Supabase eingerichtet werden. Für einen öffentlichen Betrieb sollte die E-Mail-Bestätigung aktiviert bleiben.
