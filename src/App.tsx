@@ -17,6 +17,7 @@ import { CATEGORIES, type Application, type Category, type Listing, type MatchRe
 import { rankListings, matchExplanation } from "./lib/matching";
 import { jsPDF } from "jspdf";
 import { supabase } from "./lib/supabase";
+import { getAuthErrorMessage } from "./lib/auth-errors";
 import { LanguageProvider, useLanguage, t, currentLocale } from "./i18n";
 
 const categoryIcons = [Dumbbell, HandHeart, Leaf, GraduationCap, Music2, PawPrint, Stethoscope, Handshake, Sparkles];
@@ -302,16 +303,25 @@ function AuthPage({ mode }: { mode: "login" | "register" }) {
   const submit = async (event: FormEvent) => {
     event.preventDefault(); setBusy(true);
     try {
-      if (mode === "login") await signIn(email, password);
-      else await signUp({
-        email, password, firstName, lastName, city, ageGroup, role, interests: role === "volunteer" ? interests : [],
-        skills, availability: ["Nachmittags"], experience: "", preferredHours: 4,
-        providerName: role === "provider" ? providerName : undefined,
-        providerDescription: role === "provider" ? providerDescription : undefined
-      });
-      toast(mode === "login" ? "Du bist angemeldet." : "Dein Konto wurde erstellt.");
-      navigate("/dashboard");
-    } catch (error) { toast(error instanceof Error ? error.message : "Das hat nicht funktioniert.", "error"); }
+      let requiresEmailConfirmation = false;
+      if (mode === "login") {
+        await signIn(email, password);
+      } else {
+        requiresEmailConfirmation = await signUp({
+          email, password, firstName, lastName, city, ageGroup, role, interests: role === "volunteer" ? interests : [],
+          skills, availability: ["Nachmittags"], experience: "", preferredHours: 4,
+          providerName: role === "provider" ? providerName : undefined,
+          providerDescription: role === "provider" ? providerDescription : undefined
+        });
+      }
+      if (requiresEmailConfirmation) {
+        toast("Konto angelegt. Bitte bestätige zuerst den Link in deinem E-Mail-Postfach (auch den Spam-Ordner prüfen) und melde dich danach hier an.");
+        navigate("/login", { replace: true });
+      } else {
+        toast(mode === "login" ? "Du bist angemeldet." : "Dein Konto wurde erstellt.");
+        navigate("/dashboard");
+      }
+    } catch (error) { toast(getAuthErrorMessage(error, mode), "error"); }
     finally { setBusy(false); }
   };
 
@@ -332,7 +342,7 @@ function AuthPage({ mode }: { mode: "login" | "register" }) {
       </>}
       <button className="btn btn-primary btn-block auth-submit" disabled={busy || loading}>{busy || loading ? "Einen Moment ..." : mode === "login" ? "Anmelden" : "Konto erstellen"} <ArrowRight size={17} /></button>
       {runtimeMode === "demo" && <div className="demo-mode-note"><ShieldCheck size={16} /><span>{t("Demo-Modus: Du kannst dich mit beliebigen Testdaten anmelden. Es wird keine E-Mail versendet.")}</span></div>}
-      {runtimeMode === "supabase" && <div className="form-note">{t("Bei aktivierter Supabase-Authentifizierung kann eine E-Mail-Bestätigung erforderlich sein.")}</div>}
+      {runtimeMode === "supabase" && <div className="form-note"><ShieldCheck size={16} /> {mode === "register" ? "Bei aktivierter E-Mail-Bestätigung erhältst du einen Link. Prüfe danach auch den Spam-Ordner und melde dich anschließend an." : "Falls dein Konto noch nicht bestätigt ist, öffne zuerst den Bestätigungslink aus deiner E-Mail."}</div>}
     </form>
     <p className="auth-switch">{mode === "login" ? "Noch kein Konto?" : "Du hast bereits ein Konto?"} <Link to={mode === "login" ? "/registrieren" : "/login"}>{mode === "login" ? "Jetzt registrieren" : "Anmelden"}</Link></p>
   </div></div></div>;
