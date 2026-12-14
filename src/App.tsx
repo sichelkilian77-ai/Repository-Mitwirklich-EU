@@ -290,52 +290,126 @@ function AuthPage({ mode }: { mode: "login" | "register" }) {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [city, setCity] = useState("Stuttgart");
-  const [ageGroup, setAgeGroup] = useState("18-24");
+  const [ageGroup, setAgeGroup] = useState("");
   const [providerName, setProviderName] = useState("");
   const [providerDescription, setProviderDescription] = useState("");
   const [interests, setInterests] = useState<string[]>(["Sport"]);
   const [skills, setSkills] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const [authNotice, setAuthNotice] = useState<{ tone: "success" | "error"; message: string } | null>(null);
   if (profile) return <Navigate to="/dashboard" replace />;
 
   const toggle = (list: string[], setList: (value: string[]) => void, value: string) => setList(list.includes(value) ? list.filter((item) => item !== value) : [...list, value]);
   const submit = async (event: FormEvent) => {
-    event.preventDefault(); setBusy(true);
+    event.preventDefault();
+    setBusy(true);
+    setAuthNotice(null);
+    const normalizedEmail = email.trim().toLowerCase();
     try {
-      if (mode === "login") await signIn(email, password);
-      else await signUp({
-        email, password, firstName, lastName, city, ageGroup, role, interests: role === "volunteer" ? interests : [],
-        skills, availability: ["Nachmittags"], experience: "", preferredHours: 4,
-        providerName: role === "provider" ? providerName : undefined,
-        providerDescription: role === "provider" ? providerDescription : undefined
+      if (mode === "login") {
+        await signIn(normalizedEmail, password);
+        toast("Du bist angemeldet.");
+        navigate("/dashboard");
+        return;
+      }
+
+      const result = await signUp({
+        email: normalizedEmail,
+        password,
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        city: city.trim(),
+        ageGroup,
+        role,
+        interests: role === "volunteer" ? interests : [],
+        skills,
+        availability: ["Nachmittags"],
+        experience: "",
+        preferredHours: 4,
+        providerName: role === "provider" ? providerName.trim() : undefined,
+        providerDescription: role === "provider" ? providerDescription.trim() : undefined
       });
-      toast(mode === "login" ? "Du bist angemeldet." : "Dein Konto wurde erstellt.");
+
+      if (result.requiresEmailConfirmation) {
+        setAuthNotice({
+          tone: "success",
+          message: `Dein Konto wurde angelegt. Bestätige jetzt die E-Mail-Adresse ${normalizedEmail} über den Link in der Bestätigungsmail. Danach kannst du dich hier anmelden. Prüfe auch den Spam-Ordner.`
+        });
+        return;
+      }
+
+      toast("Dein Konto wurde erstellt.");
       navigate("/dashboard");
-    } catch (error) { toast(error instanceof Error ? error.message : "Das hat nicht funktioniert.", "error"); }
-    finally { setBusy(false); }
+    } catch (error) {
+      setAuthNotice({
+        tone: "error",
+        message: error instanceof Error ? error.message : "Die Anfrage konnte nicht abgeschlossen werden. Bitte versuche es erneut."
+      });
+    } finally {
+      setBusy(false);
+    }
   };
 
-  return <div className="auth-page"><div className="auth-decoration"><div className="auth-decoration-shape" /><div className="auth-decoration-content"><span className="eyebrow">{t("Dein Engagement beginnt hier")}</span><h2>{t("Zusammen lässt sich mehr bewegen.")}</h2><p>{t("Finde Menschen, Projekte und Aufgaben, die zu dir passen.")}</p><div className="auth-testimonial"><div className="testimonial-stars"><Star /><Star /><Star /><Star /><Star /></div><p>„Es war noch nie so einfach, mein Engagement mit meinem Alltag zu verbinden.“</p><span>– Demo-Nutzerin</span></div></div></div>
-  <div className="auth-form-side"><div className="auth-form-wrap"><Link to="/" className="brand auth-brand"><span className="brand-mark"><HeartHandshake size={22} /></span><span className="brand-name">mitwirklich<span>zeigen</span></span></Link>
-    <span className="eyebrow green-eyebrow">{mode === "login" ? "Willkommen zurück" : "Schön, dass du dabei bist"}</span><h1>{mode === "login" ? "Schön, dich zu sehen." : "Erstelle dein Konto."}</h1><p className="auth-lead">{mode === "login" ? "Melde dich an und mach dort weiter, wo du aufgehört hast." : "Ein paar Angaben – und du bist bereit, etwas zu bewegen."}</p>
-    {mode === "register" && <div className="role-picker"><button className={role === "volunteer" ? "active" : ""} onClick={() => setRole("volunteer")} type="button"><HandHeart size={19} /><strong>{t("Ich möchte helfen")}</strong><small>{t("Engagement entdecken")}</small></button><button className={role === "provider" ? "active" : ""} onClick={() => setRole("provider")} type="button"><BriefcaseBusiness size={19} /><strong>{t("Ich suche Hilfe")}</strong><small>{t("Angebote veröffentlichen")}</small></button></div>}
-    <form className="stack-form auth-stack" onSubmit={submit}>
-      {mode === "register" && <div className="form-two"><label>{t("Vorname")}<input value={firstName} onChange={(e) => setFirstName(e.target.value)} required placeholder={t("Vorname")} /></label><label>{t("Nachname")}<input value={lastName} onChange={(e) => setLastName(e.target.value)} required placeholder={t("Nachname")} /></label></div>}
-      <label>{t("E-Mail-Adresse")}<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="name@beispiel.de" autoComplete="email" /></label>
-      <label>{t("Passwort")}<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={mode === "register" ? 8 : 1} placeholder={mode === "register" ? "Mindestens 8 Zeichen" : "Dein Passwort"} autoComplete={mode === "login" ? "current-password" : "new-password"} /></label>
-      {mode === "register" && <>
-        <label>{t("Wohnort")}<input value={city} onChange={(e) => setCity(e.target.value)} required placeholder="Stadt" /></label>
-        <label>{t("Altersgruppe")}<select value={ageGroup} onChange={(e) => setAgeGroup(e.target.value)}><option value="unter 16">{t("Unter 16")}</option><option value="16-17">{t("16–17 Jahre")}</option><option value="18-24">{t("18–24 Jahre")}</option><option value="25-34">{t("25–34 Jahre")}</option><option value="35-49">{t("35–49 Jahre")}</option><option value="50+">{t("50+ Jahre")}</option></select></label><div className="form-note"><ShieldCheck size={16} /> {t("Minderjährige sollten nur altersgerechte Angebote mit klarer Aufsicht und Schutzregeln des verantwortlichen Trägers nutzen. Die Plattform ersetzt keine erforderliche Einwilligung oder Betreuung.")}</div>
-        {role === "volunteer" ? <><div className="form-choice-group"><strong>{t("Was interessiert dich?")}</strong><small>{t("Wähle mehrere Bereiche.")}</small><div className="choice-chips">{["Fußball","Basketball","Kinder und Jugendliche","Nachhilfe","Umweltschutz","Tierschutz","Handwerk","Musik","Veranstaltungen","Soziales","Sport","Bildung"].map((item) => <button key={item} type="button" className={interests.includes(item) ? "selected" : ""} onClick={() => toggle(interests, setInterests, item)}>{interests.includes(item) && <Check size={13} />}{item}</button>)}</div></div>
-        <div className="form-choice-group"><strong>{t("Deine Fähigkeiten")}</strong><div className="choice-chips">{["Teamarbeit","Organisation","Kommunikation","Handwerk","Erste Hilfe","Pädagogik","Kreativität"].map((item) => <button key={item} type="button" className={skills.includes(item) ? "selected" : ""} onClick={() => toggle(skills, setSkills, item)}>{skills.includes(item) && <Check size={13} />}{item}</button>)}</div></div></>
-        : <><label>{t("Name deiner Organisation / deines Projekts")}<input value={providerName} onChange={(e) => setProviderName(e.target.value)} required placeholder="Organisation oder Initiative" /></label><label>{t("Kurze Beschreibung")}<textarea rows={3} value={providerDescription} onChange={(e) => setProviderDescription(e.target.value)} placeholder="Wofür setzt ihr euch ein?" /></label></>}
-      </>}
-      <button className="btn btn-primary btn-block auth-submit" disabled={busy || loading}>{busy || loading ? "Einen Moment ..." : mode === "login" ? "Anmelden" : "Konto erstellen"} <ArrowRight size={17} /></button>
-      {runtimeMode === "demo" && <div className="demo-mode-note"><ShieldCheck size={16} /><span>{t("Demo-Modus: Du kannst dich mit beliebigen Testdaten anmelden. Es wird keine E-Mail versendet.")}</span></div>}
-      {runtimeMode === "supabase" && <div className="form-note">{t("Bei aktivierter Supabase-Authentifizierung kann eine E-Mail-Bestätigung erforderlich sein.")}</div>}
-    </form>
-    <p className="auth-switch">{mode === "login" ? "Noch kein Konto?" : "Du hast bereits ein Konto?"} <Link to={mode === "login" ? "/registrieren" : "/login"}>{mode === "login" ? "Jetzt registrieren" : "Anmelden"}</Link></p>
-  </div></div></div>;
+  return <div className="auth-page">
+    <div className="auth-decoration">
+      <div className="auth-decoration-shape" />
+      <div className="auth-decoration-content">
+        <span className="eyebrow">{t("Dein Engagement beginnt hier")}</span>
+        <h2>{t("Zusammen lässt sich mehr bewegen.")}</h2>
+        <p>{t("Finde Menschen, Projekte und Aufgaben, die zu dir passen.")}</p>
+        <div className="auth-testimonial auth-benefits">
+          <div className="auth-benefit"><CheckCircle2 size={17} /><span><strong>Passende Aufgaben finden</strong><small>Entdecke Angebote nach Interesse und Standort.</small></span></div>
+          <div className="auth-benefit"><CheckCircle2 size={17} /><span><strong>Direkt Kontakt aufnehmen</strong><small>Bewirb dich und kläre Fragen im privaten Chat.</small></span></div>
+          <div className="auth-benefit"><CheckCircle2 size={17} /><span><strong>Engagement dokumentieren</strong><small>Bestätigte Stunden werden als Punkte erfasst.</small></span></div>
+        </div>
+      </div>
+    </div>
+    <div className="auth-form-side">
+      <div className="auth-form-wrap">
+        <Link to="/" className="brand auth-brand"><span className="brand-mark"><HeartHandshake size={22} /></span><span className="brand-name">mitwirklich<span>zeigen</span></span></Link>
+        <span className="eyebrow green-eyebrow">{mode === "login" ? "Willkommen zurück" : "Schön, dass du dabei bist"}</span>
+        <h1>{mode === "login" ? "Schön, dich zu sehen." : "Erstelle dein Konto."}</h1>
+        <p className="auth-lead">{mode === "login" ? "Melde dich an und mach dort weiter, wo du aufgehört hast." : "Ein paar Angaben – und du bist bereit, etwas zu bewegen."}</p>
+        {mode === "register" && <div className="role-picker">
+          <button className={role === "volunteer" ? "active" : ""} onClick={() => setRole("volunteer")} type="button"><HandHeart size={19} /><strong>{t("Ich möchte helfen")}</strong><small>{t("Engagement entdecken")}</small></button>
+          <button className={role === "provider" ? "active" : ""} onClick={() => setRole("provider")} type="button"><BriefcaseBusiness size={19} /><strong>{t("Ich suche Hilfe")}</strong><small>{t("Angebote veröffentlichen")}</small></button>
+        </div>}
+        <form className="stack-form auth-stack" onSubmit={submit}>
+          {mode === "register" && <div className="form-two">
+            <label>{t("Vorname")}<input value={firstName} onChange={(e) => setFirstName(e.target.value)} required maxLength={80} placeholder={t("Vorname")} autoComplete="given-name" /></label>
+            <label>{t("Nachname")}<input value={lastName} onChange={(e) => setLastName(e.target.value)} required maxLength={80} placeholder={t("Nachname")} autoComplete="family-name" /></label>
+          </div>}
+          <label>{t("E-Mail-Adresse")}<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={254} placeholder="name@beispiel.de" autoComplete="email" autoCapitalize="none" autoCorrect="off" /></label>
+          <label>{t("Passwort")}<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={mode === "register" ? 8 : 1} placeholder={mode === "register" ? "Mindestens 8 Zeichen" : "Dein Passwort"} autoComplete={mode === "login" ? "current-password" : "new-password"} /></label>
+          {mode === "register" && <>
+            <label>{t("Wohnort")}<input value={city} onChange={(e) => setCity(e.target.value)} required maxLength={100} placeholder="Stadt" autoComplete="address-level2" /></label>
+            <label>{t("Altersgruppe")}<select value={ageGroup} onChange={(e) => setAgeGroup(e.target.value)} required>
+              <option value="" disabled>Bitte auswählen</option>
+              <option value="unter 16">{t("Unter 16")}</option>
+              <option value="16-17">{t("16–17 Jahre")}</option>
+              <option value="18-24">{t("18–24 Jahre")}</option>
+              <option value="25-34">{t("25–34 Jahre")}</option>
+              <option value="35-49">{t("35–49 Jahre")}</option>
+              <option value="50+">{t("50+ Jahre")}</option>
+            </select></label>
+            <div className="form-note"><ShieldCheck size={16} /> {t("Minderjährige sollten nur altersgerechte Angebote mit klarer Aufsicht und Schutzregeln des verantwortlichen Trägers nutzen. Die Plattform ersetzt keine erforderliche Einwilligung oder Betreuung.")}</div>
+            {role === "volunteer" ? <>
+              <div className="form-choice-group"><strong>{t("Was interessiert dich?")}</strong><small>{t("Wähle mehrere Bereiche.")}</small><div className="choice-chips">{["Fußball","Basketball","Kinder und Jugendliche","Nachhilfe","Umweltschutz","Tierschutz","Handwerk","Musik","Veranstaltungen","Soziales","Sport","Bildung"].map((item) => <button key={item} type="button" className={interests.includes(item) ? "selected" : ""} onClick={() => toggle(interests, setInterests, item)}>{interests.includes(item) && <Check size={13} />}{item}</button>)}</div></div>
+              <div className="form-choice-group"><strong>{t("Deine Fähigkeiten")}</strong><div className="choice-chips">{["Teamarbeit","Organisation","Kommunikation","Handwerk","Erste Hilfe","Pädagogik","Kreativität"].map((item) => <button key={item} type="button" className={skills.includes(item) ? "selected" : ""} onClick={() => toggle(skills, setSkills, item)}>{skills.includes(item) && <Check size={13} />}{item}</button>)}</div></div>
+            </> : <>
+              <label>{t("Name deiner Organisation / deines Projekts")}<input value={providerName} onChange={(e) => setProviderName(e.target.value)} required maxLength={120} placeholder="Organisation oder Initiative" /></label>
+              <label>{t("Kurze Beschreibung")}<textarea rows={3} value={providerDescription} onChange={(e) => setProviderDescription(e.target.value)} maxLength={1000} placeholder="Wofür setzt ihr euch ein?" /></label>
+            </>}
+          </>}
+          <button className="btn btn-primary btn-block auth-submit" disabled={busy || loading}>{busy || loading ? "Einen Moment ..." : mode === "login" ? "Anmelden" : "Konto erstellen"} <ArrowRight size={17} /></button>
+          {runtimeMode === "demo" && <div className="demo-mode-note"><ShieldCheck size={16} /><span>{t("Demo-Modus: Du kannst dich mit beliebigen Testdaten anmelden. Es wird keine E-Mail versendet.")}</span></div>}
+          {runtimeMode === "supabase" && <div className="form-note"><ShieldCheck size={16} /> Bei aktivierter E-Mail-Bestätigung muss der Link aus der Bestätigungsmail geöffnet werden, bevor du dich anmelden kannst.</div>}
+        </form>
+        {authNotice && <div className={`auth-status auth-status-${authNotice.tone}`} role={authNotice.tone === "error" ? "alert" : "status"}><span>{authNotice.message}</span>{authNotice.tone === "success" && <Link to="/login">Zum Login</Link>}</div>}
+        <p className="auth-switch">{mode === "login" ? "Noch kein Konto?" : "Du hast bereits ein Konto?"} <Link to={mode === "login" ? "/registrieren" : "/login"}>{mode === "login" ? "Jetzt registrieren" : "Anmelden"}</Link></p>
+      </div>
+    </div>
+  </div>;
 }
 
 function CreateListingPage() {
