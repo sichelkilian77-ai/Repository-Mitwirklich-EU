@@ -89,7 +89,7 @@ Die Registrierung erzeugt Volunteer- oder Provider-Konten. Ein Admin-Konto wird 
 ## Supabase-Einrichtung
 
 1. Erstelle ein neues Supabase-Projekt.
-2. Öffne SQL Editor und führe die Migrationen in dieser Reihenfolge aus: `0001_init.sql`, `0002_security_hardening.sql`, `0003_profile_avatars_and_member_listings.sql`, `0004_public_listings_read_policy.sql` und `0005_messaging_reviews_moderation.sql`.
+2. Öffne SQL Editor und führe die Migrationen in dieser Reihenfolge aus: `0001_init.sql`, `0002_security_hardening.sql`, `0003_profile_avatars_and_member_listings.sql`, `0004_public_listings_read_policy.sql`, `0005_messaging_reviews_moderation.sql` und `0006_auth_profile_trigger.sql`.
 
 Die dritte Migration ergänzt Profilbild-Uploads (Supabase-Storage-Bucket `profile-avatars`) und erlaubt auch Volunteer-Konten, eigene Ehrenamtspositionen zu veröffentlichen. Ohne diese Migration funktionieren diese beiden Supabase-Funktionen nicht. Die vierte Migration stellt sicher, dass aktive Inserate für alle Besucher und angemeldeten Mitglieder sichtbar sind. Die fünfte Migration erstellt private Bewerbungschats mit Teilnehmer-RLS sowie öffentliche, gegenseitige Verlässlichkeitsbewertungen für abgeschlossene Einsätze. Administratoren dürfen Bewertungen löschen; Inserate können sie weiterhin entfernen, ohne Bewerbungs- und Stundenhistorien zu löschen. Die App lädt öffentliche Inserate auch ohne Anmeldung und aktualisiert Cloud-Inhalte in geöffneten Browsern regelmäßig.
 3. Kopiere .env.example nach .env.local.
@@ -100,7 +100,7 @@ Die dritte Migration ergänzt Profilbild-Uploads (Supabase-Storage-Bucket `profi
 
 5. Starte die Anwendung neu (npm run dev).
 
-Für einen schnellen Seminarkurs-Prototyp kann in Supabase unter Authentication → Providers → Email die E-Mail-Bestätigung für Testkonten deaktiviert werden. Bei aktivierter Bestätigung benötigt der Registrierungsablauf noch eine bestätigungsorientierte UX (die Anmeldung nach Bestätigung funktioniert über den Login-Bildschirm).
+Migration 0006 ist für die Registrierung erforderlich: Sie erstellt das Profil über einen sicheren Datenbank-Trigger, sobald Supabase Auth ein Konto anlegt. Das funktioniert auch bei aktivierter E-Mail-Bestätigung. In diesem Fall zeigt die App nach der Registrierung den nächsten Schritt an; der Nutzer bestätigt den Link aus seiner E-Mail und meldet sich anschließend regulär an. Die Migration ergänzt außerdem fehlende Profile bereits angelegter Auth-Benutzer, ohne vorhandene Profile zu überschreiben.\n\nDer integrierte Supabase-E-Mail-Dienst besitzt ein projektweites Versandlimit. Bei zu vielen Versuchen kann daher vorübergehend `Email rate exceeded` erscheinen; dieser Versandfehler lässt sich nicht durch Frontend-Code umgehen. Für zuverlässigen E-Mail-Versand muss ein eigener SMTP-Maildienst in Supabase eingerichtet werden. Für einen öffentlichen Betrieb sollte die E-Mail-Bestätigung aktiviert bleiben.
 
 **Niemals** service_role- oder Secret-Keys in .env.local, Frontend-Code, GitHub oder Browsercode hinterlegen. Der Browser darf nur den öffentlichen anon/publishable Key verwenden.
 
@@ -115,7 +115,7 @@ Die Migrationen erstellen:
 - certificates
 - reports, notifications
 - application_messages (nur für Bewerber und zuständigen Anbieter lesbar)
-- reviews (öffentliche Feed-Einträge; Erstellung nur durch Einsatzbeteiligte nach Abschluss)
+- reviews (öffentliche Feed-Einträge; Erstellung nur durch Einsatzbeteiligte nach Abschluss)\n- Auth-Trigger zur automatischen, sicheren Profilerstellung bei neuen Konten
 
 RLS wird auf allen Tabellen aktiviert. Die RPC decide_submitted_hours sperrt die Stundenmeldung, prüft die Anbieterberechtigung, verhindert die Wiederverarbeitung und schreibt die Punktetransaktion atomar. Ein Unique Constraint auf verified_points.hours_submission_id schützt zusätzlich vor doppelter Gutschrift. Eine eigene Triggerregel verhindert, dass Nutzer sich selbst zum Admin ernennen.
 
