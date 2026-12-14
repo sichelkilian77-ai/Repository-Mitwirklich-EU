@@ -306,10 +306,11 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
           providerName: details.providerName ?? null,
           providerDescription: details.providerDescription ?? null
         };
+        const emailRedirectTo = new URL(import.meta.env.BASE_URL, window.location.origin).toString();
         const { data: result, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { data: metadata }
+          options: { data: metadata, emailRedirectTo }
         });
         if (error) throw error;
         if (!result.user) throw new Error("Supabase hat kein Benutzerkonto zurückgegeben.");
