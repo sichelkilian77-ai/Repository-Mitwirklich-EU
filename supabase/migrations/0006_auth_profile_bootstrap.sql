@@ -5,7 +5,7 @@ create or replace function public.handle_new_auth_profile()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   metadata jsonb;
