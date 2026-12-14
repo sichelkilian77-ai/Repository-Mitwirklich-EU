@@ -529,3 +529,59 @@ h1 em, h2 em { font-style: normal; color: var(--green); }
   font: inherit;
   font-size: 12px;
 }
+
+
+/* Auth page refinement: calm surfaces, clearer focus states and consistent spacing. */
+.auth-form-side {
+  background:
+    radial-gradient(ellipse at 82% 12%, rgba(37, 166, 128, .07), transparent 34%),
+    #f8fbfa;
+}
+.auth-form-wrap {
+  width: min(500px, 100%);
+  padding: clamp(24px, 3vw, 36px);
+  border: 1px solid #e8efed;
+  border-radius: 22px;
+  background: rgba(255,255,255,.97);
+  box-shadow: 0 18px 48px rgba(16, 49, 68, .075);
+}
+.auth-brand { margin-bottom: 27px; }
+.auth-form-wrap h1 { letter-spacing: -.045em; }
+.auth-lead { font-size: 13px; margin-bottom: 21px; }
+.auth-stack input,
+.auth-stack select,
+.auth-stack textarea {
+  min-height: 44px;
+  border-radius: 10px;
+  border-color: #dce7e5;
+  background: #fcfefd;
+}
+.auth-stack input:focus,
+.auth-stack select:focus,
+.auth-stack textarea:focus {
+  border-color: #59b99b;
+  box-shadow: 0 0 0 3px rgba(21,155,121,.11);
+}
+.role-picker button {
+  min-height: 66px;
+  border-radius: 12px;
+  transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.role-picker button:hover { border-color: #a7d8c8; }
+.choice-chips button { border-radius: 999px; padding: 8px 11px; }
+.auth-submit { min-height: 48px; border-radius: 11px; }
+.demo-mode-note, .form-note {
+  border: 1px solid #dcefe7;
+  border-radius: 10px;
+  font-size: 11px;
+}
+@media (max-width: 900px) {
+  .auth-form-side { background: #fff; }
+  .auth-form-wrap {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+}
