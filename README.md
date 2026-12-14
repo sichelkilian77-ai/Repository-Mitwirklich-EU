@@ -100,7 +100,9 @@ Die dritte Migration ergänzt Profilbild-Uploads (Supabase-Storage-Bucket `profi
 
 5. Starte die Anwendung neu (npm run dev).
 
-Migration 0006 ist für die Registrierung erforderlich: Sie erstellt das Profil über einen sicheren Datenbank-Trigger, sobald Supabase Auth ein Konto anlegt. Das funktioniert auch bei aktivierter E-Mail-Bestätigung. In diesem Fall zeigt die App nach der Registrierung den nächsten Schritt an; der Nutzer bestätigt den Link aus seiner E-Mail und meldet sich anschließend regulär an. Die Migration ergänzt außerdem fehlende Profile bereits angelegter Auth-Benutzer, ohne vorhandene Profile zu überschreiben.\n\nDer integrierte Supabase-E-Mail-Dienst besitzt ein projektweites Versandlimit. Bei zu vielen Versuchen kann daher vorübergehend `Email rate exceeded` erscheinen; dieser Versandfehler lässt sich nicht durch Frontend-Code umgehen. Für zuverlässigen E-Mail-Versand muss ein eigener SMTP-Maildienst in Supabase eingerichtet werden. Für einen öffentlichen Betrieb sollte die E-Mail-Bestätigung aktiviert bleiben.
+Migration 0006 ist für die Registrierung erforderlich: Sie erstellt das Profil über einen sicheren Datenbank-Trigger, sobald Supabase Auth ein Konto anlegt. Das funktioniert auch bei aktivierter E-Mail-Bestätigung. In diesem Fall zeigt die App nach der Registrierung den nächsten Schritt an; der Nutzer bestätigt den Link aus seiner E-Mail und meldet sich anschließend regulär an. Die Migration ergänzt außerdem fehlende Profile bereits angelegter Auth-Benutzer, ohne vorhandene Profile zu überschreiben.
+
+Der integrierte Supabase-E-Mail-Dienst besitzt ein projektweites Versandlimit. Bei zu vielen Versuchen kann daher vorübergehend `Email rate exceeded` erscheinen; dieser Versandfehler lässt sich nicht durch Frontend-Code umgehen. Für zuverlässigen E-Mail-Versand muss ein eigener SMTP-Maildienst in Supabase eingerichtet werden. Für einen öffentlichen Betrieb sollte die E-Mail-Bestätigung aktiviert bleiben.
 
 **Niemals** service_role- oder Secret-Keys in .env.local, Frontend-Code, GitHub oder Browsercode hinterlegen. Der Browser darf nur den öffentlichen anon/publishable Key verwenden.
 
@@ -115,7 +117,8 @@ Die Migrationen erstellen:
 - certificates
 - reports, notifications
 - application_messages (nur für Bewerber und zuständigen Anbieter lesbar)
-- reviews (öffentliche Feed-Einträge; Erstellung nur durch Einsatzbeteiligte nach Abschluss)\n- Auth-Trigger zur automatischen, sicheren Profilerstellung bei neuen Konten
+- reviews (öffentliche Feed-Einträge; Erstellung nur durch Einsatzbeteiligte nach Abschluss)
+- Auth-Trigger zur automatischen, sicheren Profilerstellung bei neuen Konten
 
 RLS wird auf allen Tabellen aktiviert. Die RPC decide_submitted_hours sperrt die Stundenmeldung, prüft die Anbieterberechtigung, verhindert die Wiederverarbeitung und schreibt die Punktetransaktion atomar. Ein Unique Constraint auf verified_points.hours_submission_id schützt zusätzlich vor doppelter Gutschrift. Eine eigene Triggerregel verhindert, dass Nutzer sich selbst zum Admin ernennen.
 
