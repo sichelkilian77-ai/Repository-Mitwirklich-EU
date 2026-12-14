@@ -80,7 +80,7 @@ begin
 end;
 $$;
 
-revoke all on function public.handle_new_auth_profile() from public, anon, authenticated;
+-- Trigger functions can only run through the trigger defined below.
 
 drop trigger if exists on_auth_user_created_profile on auth.users;
 create trigger on_auth_user_created_profile
