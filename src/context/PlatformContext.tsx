@@ -68,11 +68,29 @@ function saveDemoProfile(profile: UserProfile) {
 }
 
 function readInitial(): PlatformState {
+  const seed = initialDemoState();
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) { const parsed = JSON.parse(saved) as PlatformState; return { ...parsed, messages: parsed.messages ?? [], reviews: parsed.reviews ?? [] }; }
+    if (saved) {
+      const parsed = JSON.parse(saved) as PlatformState;
+      const savedListings = Array.isArray(parsed.listings) ? parsed.listings : [];
+      const savedIds = new Set(savedListings.map((listing) => listing.id));
+      // Add new sample records without replacing or deleting user-created local listings.
+      // An already removed sample ID stays removed instead of being reinserted.
+      const missingExamples = seed.listings.filter((listing) => !savedIds.has(listing.id));
+      return {
+        ...seed,
+        ...parsed,
+        listings: [...savedListings, ...missingExamples],
+        applications: Array.isArray(parsed.applications) ? parsed.applications : seed.applications,
+        hoursRequests: Array.isArray(parsed.hoursRequests) ? parsed.hoursRequests : seed.hoursRequests,
+        reports: Array.isArray(parsed.reports) ? parsed.reports : seed.reports,
+        messages: parsed.messages ?? [],
+        reviews: parsed.reviews ?? []
+      };
+    }
   } catch { /* start with fresh demo records */ }
-  return initialDemoState();
+  return seed;
 }
 
 function profileFromRow(row: Record<string, unknown>): UserProfile {
