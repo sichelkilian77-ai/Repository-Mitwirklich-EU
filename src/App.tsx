@@ -16,7 +16,7 @@ import { INTEREST_OPTIONS, SKILL_OPTIONS } from "./data/tags";
 import { ToastProvider, useToast } from "./components/Toast";
 import { PlatformProvider, usePlatform } from "./context/PlatformContext";
 import { CATEGORIES, type Application, type Category, type Listing, type MatchResult, type Role } from "./types";
-import { normalizeSearchText, rankListings, matchExplanation } from "./lib/matching";
+import { commitmentHoursRange, normalizeSearchText, rankListings, matchExplanation } from "./lib/matching";
 import { jsPDF } from "jspdf";
 import { supabase } from "./lib/supabase";
 import { LanguageProvider, useLanguage, t, currentLocale } from "./i18n";
@@ -169,8 +169,15 @@ function DiscoverPage() {
       const normalizedCityQuery = normalizeSearchText(city);
       const matchesCity = !normalizedCityQuery || normalizedCity.includes(normalizedCityQuery);
       const matchesCategory = !category || listing.category === category;
-      const hours = Number((listing.commitment.match(/\d+(?:[.,]\d+)?/) || ["0"])[0].replace(",", "."));
-      const matchesEffort = !effort || (effort === "under2" ? hours > 0 && hours <= 2 : effort === "2to4" ? hours >= 2 && hours <= 4 : effort === "over4" ? hours > 4 : true);
+      const hours = commitmentHoursRange(listing.commitment);
+      // A range matches when it overlaps the selected band. Flexible commitments
+      // have no numeric estimate and remain visible under all effort filters.
+      const matchesEffort = !effort || !hours || (
+        effort === "under2" ? hours.min <= 2
+          : effort === "2to4" ? hours.max >= 2 && hours.min <= 4
+            : effort === "over4" ? hours.max > 4
+              : true
+      );
       return matchesQ && matchesCity && matchesCategory && matchesEffort;
     });
     const pastCategories = hoursRequests
