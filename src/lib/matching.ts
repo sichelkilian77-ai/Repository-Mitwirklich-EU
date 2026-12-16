@@ -97,16 +97,21 @@ function tagSetScore(tags: string[], fields: string[], limit: number): number {
   return scores.reduce((sum, score) => sum + score, 0) / Math.max(1, Math.min(limit, tags.length));
 }
 
-function weeklyHours(commitment: string): number | null {
+export function commitmentHoursRange(commitment: string): { min: number; max: number } | null {
   const normalized = normalizeSearchText(commitment);
-  if (!normalized || /einmalig|flexibel|nach absprache|one time|once/.test(normalized)) return null;
-  if (!/pro woche|wochentlich|jede woche|weekly/.test(normalized)) return null;
-
   const values = [...normalized.matchAll(/\d+(?:[.,]\d+)?/g)]
     .map((match) => Number(match[0].replace(",", ".")))
     .filter((value) => Number.isFinite(value) && value >= 0);
   if (!values.length) return null;
-  return values.length > 1 ? (values[0] + values[1]) / 2 : values[0];
+  return { min: Math.min(...values), max: Math.max(...values) };
+}
+
+function weeklyHours(commitment: string): number | null {
+  const normalized = normalizeSearchText(commitment);
+  if (!normalized || /einmalig|flexibel|nach absprache|one time|once/.test(normalized)) return null;
+  if (!/pro woche|wochentlich|jede woche|weekly/.test(normalized)) return null;
+  const range = commitmentHoursRange(commitment);
+  return range ? (range.min + range.max) / 2 : null;
 }
 
 function locationScore(profileCity: string, listingCity: string): number {
