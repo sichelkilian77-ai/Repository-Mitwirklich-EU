@@ -167,8 +167,7 @@ export const demoListings: Listing[] = [
     status: "active",
     demo: true,
     views: 142
-  }
-
+  },
   {
     id: "demo-9",
     title: "Repair-Café: Dinge gemeinsam reparieren",
