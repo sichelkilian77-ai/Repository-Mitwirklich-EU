@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeSearchText, rankListings } from "./matching";
+import { commitmentHoursRange, normalizeSearchText, rankListings } from "./matching";
 import { demoListings } from "../data/demo";
 import type { UserProfile } from "../types";
 
@@ -61,6 +61,12 @@ describe("rankListings", () => {
   it("normalizes German umlauts and ß for search", () => {
     expect(normalizeSearchText("Fußball für Jugendliche")).toBe("fussball fur jugendliche");
     expect(normalizeSearchText("FUSS BALL")).toBe("fuss ball");
+  });
+
+  it("parses ranges and one-time durations for the effort filter", () => {
+    expect(commitmentHoursRange("2–3 Stunden pro Woche")).toEqual({ min: 2, max: 3 });
+    expect(commitmentHoursRange("Einmalig, 3–5 Stunden")).toEqual({ min: 3, max: 5 });
+    expect(commitmentHoursRange("Flexibel nach Absprache")).toBeNull();
   });
 
   it("keeps a neutral score when profile dimensions are empty", () => {
