@@ -139,7 +139,7 @@ export function rankListings(
       listing.requirements
     ].filter(Boolean);
 
-    const dimensions: Array<{ weight: number; score: number; label: string }> = [];
+    const dimensions: Array<{ weight: number; score: number }> = [];
     const reasons: string[] = [];
 
     if (profile.interests.length) {
