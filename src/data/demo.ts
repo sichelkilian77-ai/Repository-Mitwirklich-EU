@@ -361,3 +361,24 @@ export const initialDemoState = (): PlatformState => ({
   messages: [],
   reviews: []
 });
+
+/**
+ * Merge additional sample offers into an existing local demo state.
+ * Existing records (including removed sample IDs and user-created offers) always win.
+ */
+export function mergeDemoState(saved: PlatformState, seed: PlatformState = initialDemoState()): PlatformState {
+  const savedListings = Array.isArray(saved.listings) ? saved.listings : [];
+  const savedIds = new Set(savedListings.map((listing) => listing.id));
+  const missingExamples = seed.listings.filter((listing) => !savedIds.has(listing.id));
+
+  return {
+    ...seed,
+    ...saved,
+    listings: [...savedListings, ...missingExamples],
+    applications: Array.isArray(saved.applications) ? saved.applications : seed.applications,
+    hoursRequests: Array.isArray(saved.hoursRequests) ? saved.hoursRequests : seed.hoursRequests,
+    reports: Array.isArray(saved.reports) ? saved.reports : seed.reports,
+    messages: saved.messages ?? [],
+    reviews: saved.reviews ?? []
+  };
+}
