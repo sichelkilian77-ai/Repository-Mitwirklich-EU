@@ -8,12 +8,115 @@ export const MATCH_WEIGHTS = {
   availability: 0.10
 } as const;
 
-const normalize = (value: string) => value.toLocaleLowerCase("de-DE").trim();
+/** Normalizes spelling and punctuation for both matching and the public search. */
+export function normalizeSearchText(value: string): string {
+  return value
+    .toLocaleLowerCase("de-DE")
+    .replace(/ß/g, "ss")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/&/g, " und ")
+    .replace(/[’'’]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .replace(/\s+/g, " ");
+}
 
-const containsOverlap = (left: string[], right: string[]) => {
-  const rightWords = right.map(normalize);
-  return left.filter((item) => rightWords.some((word) => word.includes(normalize(item)) || normalize(item).includes(word)));
-};
+const STOP_WORDS = new Set(["und", "oder", "mit", "fur", "fuer", "der", "die", "das", "den", "dem", "ein", "eine", "einer", "am", "im", "in", "an", "auf", "zu", "von", "bei"]);
+
+const SYNONYM_GROUPS = [
+  ["fussball", "soccer"],
+  ["kinder", "jugendliche", "jugendarbeit", "kinder und jugendliche", "youth", "young people"],
+  ["nachhilfe", "lernunterstutzung", "lernfoerderung", "tutoring", "hausaufgabenbetreuung"],
+  ["umweltschutz", "naturschutz", "klimaschutz", "nachhaltigkeit", "environmental protection"],
+  ["tierschutz", "tierpflege", "tierheim", "animal care", "animal welfare"],
+  ["nachbarschaftshilfe", "seniorenarbeit", "seniorenbegleitung", "community support"],
+  ["integration", "inklusion", "interkultureller austausch", "migration", "flucht"],
+  ["lebensmittelrettung", "tafel", "food rescue", "food bank"],
+  ["programmierung", "programmieren", "coding", "softwareentwicklung"],
+  ["veranstaltungsplanung", "veranstaltungen", "event planning", "events"],
+  ["musik", "chor", "musizieren"],
+  ["handwerk", "reparatur", "reparieren", "repair", "upcycling"]
+].map((group) => group.map(normalizeSearchText));
+
+function conceptsFor(value: string): string[] {
+  const normalized = normalizeSearchText(value);
+  return SYNONYM_GROUPS
+    .filter((group) => group.some((alias) => normalized === alias || normalized.includes(alias)))
+    .map((group) => group[0]);
+}
+
+function tokensFor(value: string): string[] {
+  return normalizeSearchText(value)
+    .split(" ")
+    .filter((token) => token.length > 1 && !STOP_WORDS.has(token));
+}
+
+function tokenEquivalent(left: string, right: string): boolean {
+  if (left === right) return true;
+  return SYNONYM_GROUPS.some((group) => group.includes(left) && group.includes(right));
+}
+
+function tagSimilarity(tag: string, fields: string[]): number {
+  const needle = normalizeSearchText(tag);
+  if (!needle) return 0;
+  const needleTokens = tokensFor(tag);
+  const needleConcepts = conceptsFor(tag);
+  let best = 0;
+
+  for (const field of fields) {
+    const candidate = normalizeSearchText(field);
+    if (!candidate) continue;
+    if (candidate === needle) best = Math.max(best, 1);
+    else if (candidate.includes(needle)) best = Math.max(best, 0.96);
+
+    const candidateConcepts = conceptsFor(field);
+    if (needleConcepts.some((concept) => candidateConcepts.includes(concept))) {
+      best = Math.max(best, 0.92);
+    }
+
+    if (needleTokens.length) {
+      const candidateTokens = new Set(tokensFor(field));
+      const matched = needleTokens.filter((token) =>
+        [...candidateTokens].some((candidateToken) => tokenEquivalent(token, candidateToken))
+      ).length;
+      const tokenScore = matched / needleTokens.length;
+      best = Math.max(best, tokenScore * (needleTokens.length === 1 ? 0.82 : 0.88));
+    }
+  }
+
+  return Math.min(1, best);
+}
+
+function tagSetScore(tags: string[], fields: string[], limit: number): number {
+  if (!tags.length) return 0;
+  const scores = tags
+    .map((tag) => tagSimilarity(tag, fields))
+    .sort((a, b) => b - a)
+    .slice(0, limit);
+  return scores.reduce((sum, score) => sum + score, 0) / Math.max(1, Math.min(limit, tags.length));
+}
+
+function weeklyHours(commitment: string): number | null {
+  const normalized = normalizeSearchText(commitment);
+  if (!normalized || /einmalig|flexibel|nach absprache|one time|once/.test(normalized)) return null;
+  if (!/pro woche|wochentlich|jede woche|weekly/.test(normalized)) return null;
+
+  const values = [...normalized.matchAll(/\d+(?:[.,]\d+)?/g)]
+    .map((match) => Number(match[0].replace(",", ".")))
+    .filter((value) => Number.isFinite(value) && value >= 0);
+  if (!values.length) return null;
+  return values.length > 1 ? (values[0] + values[1]) / 2 : values[0];
+}
+
+function locationScore(profileCity: string, listingCity: string): number {
+  const profile = normalizeSearchText(profileCity);
+  const listing = normalizeSearchText(listingCity);
+  if (!profile || !listing) return 0;
+  if (profile === listing) return 1;
+  if (profile.length >= 4 && listing.length >= 4 && (profile.includes(listing) || listing.includes(profile))) return 0.7;
+  return 0.2;
+}
 
 export function rankListings(
   listings: Listing[],
@@ -21,33 +124,73 @@ export function rankListings(
   pastCategories: string[] = []
 ): MatchResult[] {
   const available = listings.filter((listing) => listing.status === "active");
-  if (!profile) return available.map((listing) => ({ listing, score: 0, reasons: [] }));
+  if (!profile) {
+    return available
+      .map((listing) => ({ listing, score: 0, reasons: [] }))
+      .sort((a, b) => b.listing.createdAt.localeCompare(a.listing.createdAt));
+  }
 
   return available.map((listing) => {
-    const interestMatches = containsOverlap(profile.interests, [listing.category, ...listing.skills, listing.title, listing.description]);
-    const skillMatches = containsOverlap(profile.skills, listing.skills);
-    const experienceMatches = containsOverlap(pastCategories, [listing.category, ...listing.skills]);
-    const cityMatch = normalize(profile.city) !== "" && normalize(profile.city) === normalize(listing.city);
-    const weeklyHours = Number((listing.commitment.match(/\d+(?:[.,]\d+)?/) || ["0"])[0].replace(",", "."));
-    const availabilityMatch = profile.preferredHours <= 0 || weeklyHours === 0 || weeklyHours <= profile.preferredHours;
-    const interestScore = profile.interests.length ? Math.min(1, interestMatches.length / Math.min(3, profile.interests.length)) : 0;
-    const skillScore = profile.skills.length ? Math.min(1, skillMatches.length / Math.min(2, profile.skills.length)) : 0;
-    const experienceScore = pastCategories.length ? Math.min(1, experienceMatches.length / 2) : 0;
-    const locationScore = cityMatch ? 1 : 0.35;
-    const availabilityScore = availabilityMatch ? 1 : 0.4;
-    const raw = interestScore * MATCH_WEIGHTS.interests
-      + skillScore * MATCH_WEIGHTS.skills
-      + experienceScore * MATCH_WEIGHTS.experience
-      + locationScore * MATCH_WEIGHTS.location
-      + availabilityScore * MATCH_WEIGHTS.availability;
+    const listingFields = [
+      listing.category,
+      ...listing.skills,
+      listing.title,
+      listing.description,
+      listing.requirements
+    ].filter(Boolean);
+
+    const dimensions: Array<{ weight: number; score: number; label: string }> = [];
     const reasons: string[] = [];
-    if (interestMatches.length) reasons.push("Interessen: " + interestMatches.slice(0, 2).join(", "));
-    if (skillMatches.length) reasons.push("Fähigkeiten: " + skillMatches.slice(0, 2).join(", "));
-    if (cityMatch) reasons.push("in deinem Ort");
-    if (experienceMatches.length) reasons.push("passt zu bisherigen Tätigkeiten");
-    if (availabilityMatch && weeklyHours > 0) reasons.push("passender Zeitaufwand");
-    return { listing, score: Math.round(raw * 100), reasons };
-  }).sort((a, b) => b.score - a.score);
+
+    if (profile.interests.length) {
+      const score = tagSetScore(profile.interests, listingFields, 3);
+      dimensions.push({ weight: MATCH_WEIGHTS.interests, score, label: "Interessen" });
+      if (score >= 0.34) reasons.push("passt zu deinen Interessen");
+    }
+
+    if (profile.skills.length) {
+      const score = tagSetScore(profile.skills, listingFields, 2);
+      dimensions.push({ weight: MATCH_WEIGHTS.skills, score, label: "Fähigkeiten" });
+      if (score >= 0.34) reasons.push("passt zu deinen Fähigkeiten");
+    }
+
+    const experienceTags = [
+      ...pastCategories,
+      ...profile.experience.split(/[,;\n.!?]+/).map((part) => part.trim()).filter((part) => part.length >= 3)
+    ];
+    if (experienceTags.length) {
+      const score = tagSetScore(experienceTags, listingFields, 2);
+      dimensions.push({ weight: MATCH_WEIGHTS.experience, score, label: "Erfahrung" });
+      if (score >= 0.34) reasons.push("knüpft an deine bisherigen Erfahrungen an");
+    }
+
+    if (profile.city.trim()) {
+      const score = locationScore(profile.city, listing.city);
+      dimensions.push({ weight: MATCH_WEIGHTS.location, score, label: "Standort" });
+      if (score >= 0.7) reasons.push("in deiner Nähe bzw. deinem Ort");
+    }
+
+    const requiredHours = weeklyHours(listing.commitment);
+    const preferredHours = Number(profile.preferredHours);
+    if (requiredHours !== null && Number.isFinite(preferredHours) && preferredHours > 0) {
+      const score = requiredHours <= preferredHours
+        ? 1
+        : Math.max(0.2, preferredHours / requiredHours);
+      dimensions.push({ weight: MATCH_WEIGHTS.availability, score, label: "Zeitaufwand" });
+      if (requiredHours <= preferredHours) reasons.push("passt zu deinem wöchentlichen Zeitrahmen");
+    }
+
+    const availableWeight = dimensions.reduce((sum, item) => sum + item.weight, 0);
+    const weightedScore = availableWeight
+      ? dimensions.reduce((sum, item) => sum + item.score * item.weight, 0) / availableWeight
+      : 0;
+
+    return {
+      listing,
+      score: Math.round(weightedScore * 100),
+      reasons
+    };
+  }).sort((a, b) => b.score - a.score || b.listing.createdAt.localeCompare(a.listing.createdAt));
 }
 
 export function matchExplanation(result: MatchResult): string {
