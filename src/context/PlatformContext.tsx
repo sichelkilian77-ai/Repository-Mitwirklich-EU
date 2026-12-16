@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { initialDemoState } from "../data/demo";
+import { initialDemoState, mergeDemoState } from "../data/demo";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import type { Application, ApplicationMessage, ApplicationStatus, HoursRequest, Listing, ListingStatus, PlatformState, Report, Review, Role, UserProfile } from "../types";
 
@@ -68,11 +68,12 @@ function saveDemoProfile(profile: UserProfile) {
 }
 
 function readInitial(): PlatformState {
+  const seed = initialDemoState();
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) { const parsed = JSON.parse(saved) as PlatformState; return { ...parsed, messages: parsed.messages ?? [], reviews: parsed.reviews ?? [] }; }
+    if (saved) return mergeDemoState(JSON.parse(saved) as PlatformState, seed);
   } catch { /* start with fresh demo records */ }
-  return initialDemoState();
+  return seed;
 }
 
 function profileFromRow(row: Record<string, unknown>): UserProfile {

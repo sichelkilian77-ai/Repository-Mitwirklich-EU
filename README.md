@@ -16,7 +16,7 @@ Die Anwendung enthält einen nutzbaren lokalen Demo-Modus und eine vorbereitete 
 - Registrierung und Login mit Volunteer- und Provider-Rolle; E-Mail-Bestätigung mit verständlichem Status und Profilerstellung über einen Datenbank-Trigger.
 - Demo-Modus mit lokaler Speicherung im Browser.
 - Profile mit Interessen, Fähigkeiten, Erfahrungen und Verfügbarkeit.
-- Regelbasiertes Matching (Interessen 35 %, Fähigkeiten 20 %, bisherige Tätigkeiten 20 %, Standort 15 %, Verfügbarkeit 10 %).
+- Regelbasiertes Matching mit erweiterbaren eigenen Interessen und Fähigkeiten, Synonymen, Freitext-Erfahrung und normalisierten Zeitangaben. Fehlende Profilangaben werden bei der Gewichtung nicht als Nicht-Treffer gewertet.
 - Anbieter-Dashboard für Inserate, Bewerbungen und Stundenbestätigungen.
 - Stundenmeldung durch Engagierte; Punkte werden erst nach Bestätigung durch den Anbieter gutgeschrieben.
 - PDF-Export eines Engagement-Nachweises mit Stunden, Punkten, Tätigkeiten, Anbieter und Ausstellungsdatum.
@@ -58,7 +58,7 @@ Produktionsbuild und Vorschau:
     npm run build
     npm run preview
 
-Tests:
+Tests (werden auch bei Pull Requests automatisch ausgeführt):
 
     npm test
 
@@ -71,7 +71,7 @@ Wenn VITE_SUPABASE_URL und VITE_SUPABASE_ANON_KEY leer sind, startet die Anwendu
 3. Im Demo-Modus kannst du dich anschließend mit den eingegebenen Zugangsdaten anmelden. Es wird keine E-Mail versendet und kein Passwort an einen Server übertragen.
 4. Ein Anbieter-Konto kann Angebote erstellen, Bewerbungen annehmen/ablehnen und Stundenmeldungen bestätigen.
 5. Als engagierte Person kannst du dich bewerben, nach Annahme Stunden einreichen und nach Anbieterbestätigung Punkte sammeln.
-6. Die Daten bleiben im localStorage dieses Browsers. Ein Abmelden löscht keine Demo-Inserate mehr; andere Demo-Konten desselben Browsers können aktive Inserate sehen. Der Demo-Modus synchronisiert Daten nicht zwischen verschiedenen Geräten oder Browsern. „Demo“ gekennzeichnete Datensätze sind keine echten Einsätze und keine verifizierten Tätigkeiten.
+6. Die Daten bleiben im localStorage dieses Browsers. Ein Abmelden löscht keine Demo-Inserate mehr; andere Demo-Konten desselben Browsers können aktive Inserate sehen. Der Demo-Modus synchronisiert Daten nicht zwischen verschiedenen Geräten oder Browsern. „Demo“ gekennzeichnete Datensätze sind keine echten Einsätze und keine verifizierten Tätigkeiten. Zusätzliche Beispielangebote werden beim nächsten Laden ergänzt, ohne bereits gespeicherte lokale Inserate oder deren Status zu überschreiben.
 
 Vorgefertigte Demo-Konten (im Demo-Modus ist jedes Passwort ausreichend):
 

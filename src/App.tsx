@@ -11,10 +11,12 @@ import {
 } from "lucide-react";
 import { Header, Footer } from "./components/Layout";
 import { ListingCard } from "./components/ListingCard";
+import { TagPicker } from "./components/TagPicker";
+import { INTEREST_OPTIONS, SKILL_OPTIONS } from "./data/tags";
 import { ToastProvider, useToast } from "./components/Toast";
 import { PlatformProvider, usePlatform } from "./context/PlatformContext";
 import { CATEGORIES, type Application, type Category, type Listing, type MatchResult, type Role } from "./types";
-import { rankListings, matchExplanation } from "./lib/matching";
+import { commitmentHoursRange, normalizeSearchText, rankListings, matchExplanation } from "./lib/matching";
 import { jsPDF } from "jspdf";
 import { supabase } from "./lib/supabase";
 import { LanguageProvider, useLanguage, t, currentLocale } from "./i18n";
@@ -157,12 +159,25 @@ function DiscoverPage() {
   const results = useMemo(() => {
     const filtered = listings.filter((listing) => {
       if (listing.status !== "active") return false;
-      const text = [listing.title, listing.description, listing.skills.join(" "), listing.providerName].join(" ").toLocaleLowerCase("de-DE");
-      const matchesQ = !q || text.includes(q.toLocaleLowerCase("de-DE"));
-      const matchesCity = !city || listing.city.toLocaleLowerCase("de-DE").includes(city.toLocaleLowerCase("de-DE"));
+      const text = normalizeSearchText([
+        listing.title, listing.category, listing.description, listing.skills.join(" "),
+        listing.providerName, listing.city
+      ].join(" "));
+      const queryTerms = normalizeSearchText(q).split(" ").filter(Boolean);
+      const matchesQ = !queryTerms.length || queryTerms.every((term) => text.includes(term));
+      const normalizedCity = normalizeSearchText(listing.city);
+      const normalizedCityQuery = normalizeSearchText(city);
+      const matchesCity = !normalizedCityQuery || normalizedCity.includes(normalizedCityQuery);
       const matchesCategory = !category || listing.category === category;
-      const hours = Number((listing.commitment.match(/\d+(?:[.,]\d+)?/) || ["0"])[0].replace(",", "."));
-      const matchesEffort = !effort || (effort === "under2" ? hours > 0 && hours <= 2 : effort === "2to4" ? hours >= 2 && hours <= 4 : effort === "over4" ? hours > 4 : true);
+      const hours = commitmentHoursRange(listing.commitment);
+      // A range matches when it overlaps the selected band. Flexible commitments
+      // have no numeric estimate and remain visible under all effort filters.
+      const matchesEffort = !effort || !hours || (
+        effort === "under2" ? hours.min <= 2
+          : effort === "2to4" ? hours.max >= 2 && hours.min <= 4
+            : effort === "over4" ? hours.max > 4
+              : true
+      );
       return matchesQ && matchesCity && matchesCategory && matchesEffort;
     });
     const pastCategories = hoursRequests
@@ -299,7 +314,6 @@ function AuthPage({ mode }: { mode: "login" | "register" }) {
   const [authNotice, setAuthNotice] = useState<{ tone: "success" | "error"; message: string } | null>(null);
   if (profile) return <Navigate to="/dashboard" replace />;
 
-  const toggle = (list: string[], setList: (value: string[]) => void, value: string) => setList(list.includes(value) ? list.filter((item) => item !== value) : [...list, value]);
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setBusy(true);
@@ -394,8 +408,20 @@ function AuthPage({ mode }: { mode: "login" | "register" }) {
             </select></label>
             <div className="form-note"><ShieldCheck size={16} /> {t("Minderjährige sollten nur altersgerechte Angebote mit klarer Aufsicht und Schutzregeln des verantwortlichen Trägers nutzen. Die Plattform ersetzt keine erforderliche Einwilligung oder Betreuung.")}</div>
             {role === "volunteer" ? <>
-              <div className="form-choice-group"><strong>{t("Was interessiert dich?")}</strong><small>{t("Wähle mehrere Bereiche.")}</small><div className="choice-chips">{["Fußball","Basketball","Kinder und Jugendliche","Nachhilfe","Umweltschutz","Tierschutz","Handwerk","Musik","Veranstaltungen","Soziales","Sport","Bildung"].map((item) => <button key={item} type="button" className={interests.includes(item) ? "selected" : ""} onClick={() => toggle(interests, setInterests, item)}>{interests.includes(item) && <Check size={13} />}{item}</button>)}</div></div>
-              <div className="form-choice-group"><strong>{t("Deine Fähigkeiten")}</strong><div className="choice-chips">{["Teamarbeit","Organisation","Kommunikation","Handwerk","Erste Hilfe","Pädagogik","Kreativität"].map((item) => <button key={item} type="button" className={skills.includes(item) ? "selected" : ""} onClick={() => toggle(skills, setSkills, item)}>{skills.includes(item) && <Check size={13} />}{item}</button>)}</div></div>
+              <TagPicker
+                label={t("Was interessiert dich?")}
+                helpText={t("Wähle mehrere Bereiche oder ergänze eigene Stichwörter.")}
+                selected={interests}
+                options={INTEREST_OPTIONS}
+                onChange={setInterests}
+              />
+              <TagPicker
+                label={t("Deine Fähigkeiten")}
+                helpText={t("Wähle passende Fähigkeiten aus oder füge eigene hinzu.")}
+                selected={skills}
+                options={SKILL_OPTIONS}
+                onChange={setSkills}
+              />
             </> : <>
               <label>{t("Name deiner Organisation / deines Projekts")}<input value={providerName} onChange={(e) => setProviderName(e.target.value)} required maxLength={120} placeholder="Organisation oder Initiative" /></label>
               <label>{t("Kurze Beschreibung")}<textarea rows={3} value={providerDescription} onChange={(e) => setProviderDescription(e.target.value)} maxLength={1000} placeholder="Wofür setzt ihr euch ein?" /></label>
@@ -529,12 +555,11 @@ function DashboardPage() {
 }
 
 function ProfilePage() {
-  const { profile, updateProfile, deleteAccount } = usePlatform();
+  const { profile, updateProfile, deleteAccount, mode } = usePlatform();
   const [form, setForm] = useState(() => profile ? { firstName: profile.firstName, lastName: profile.lastName, city: profile.city, ageGroup: profile.ageGroup, interests: profile.interests, skills: profile.skills, availability: profile.availability.join(", "), experience: profile.experience, preferredHours: profile.preferredHours, providerName: profile.providerName || "", providerDescription: profile.providerDescription || "", website: profile.website || "", avatarUrl: profile.avatarUrl || "" } : null);
   const [busy, setBusy] = useState(false);
   const toast = useToast();
   if (!profile || !form) return null;
-  const toggle = (key: "interests" | "skills", value: string) => setForm((current) => current ? ({ ...current, [key]: current[key].includes(value) ? current[key].filter((item) => item !== value) : [...current[key], value] }) : current);
   const handleAvatarFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -575,7 +600,7 @@ function ProfilePage() {
     finally { setBusy(false); }
   };
   const remove = async () => {
-    if (!confirm("Möchtest du dein Demo-Konto wirklich löschen?")) return;
+    if (!confirm("Möchtest du dein lokales Demo-Konto wirklich löschen?")) return;
     try { await deleteAccount(); toast("Demo-Konto gelöscht."); window.location.assign("/"); }
     catch (error) { toast(error instanceof Error ? error.message : "Löschen fehlgeschlagen.", "error"); }
   };
@@ -587,9 +612,21 @@ function ProfilePage() {
           <div><label>{t("Profilbild hochladen")}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleAvatarFile} /></label><small className="muted">{t("JPG, PNG oder WebP · maximal 2 MB")}</small></div>
         </div>
         <div className="form-two"><label>{t("Vorname")}<input required value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} /></label><label>{t("Nachname")}<input required value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} /></label></div><label>{t("E-Mail-Adresse")}<input value={profile.email} disabled /></label><label>{t("Wohnort")}<input required value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></label><label>{t("Altersgruppe")}<select value={form.ageGroup} onChange={(e) => setForm({ ...form, ageGroup: e.target.value })}>{["unter 16","16-17","18-24","25-34","35-49","50+"].map((value) => <option key={value}>{value}</option>)}</select></label></div></div>
-      {profile.role === "volunteer" ? <><div className="form-section"><span className="form-step">02</span><div className="form-section-content"><h2>{t("Interessen & Fähigkeiten")}</h2><div className="form-choice-group"><strong>{t("Interessen")}</strong><div className="choice-chips">{["Fußball","Basketball","Kinder und Jugendliche","Nachhilfe","Umweltschutz","Tierschutz","Handwerk","Musik","Veranstaltungen","Soziales","Sport","Bildung"].map((item) => <button type="button" key={item} className={form.interests.includes(item) ? "selected" : ""} onClick={() => toggle("interests", item)}>{form.interests.includes(item) && <Check size={13} />}{item}</button>)}</div></div><div className="form-choice-group"><strong>{t("Fähigkeiten")}</strong><div className="choice-chips">{["Teamarbeit","Organisation","Kommunikation","Handwerk","Erste Hilfe","Pädagogik","Kreativität"].map((item) => <button type="button" key={item} className={form.skills.includes(item) ? "selected" : ""} onClick={() => toggle("skills", item)}>{form.skills.includes(item) && <Check size={13} />}{item}</button>)}</div></div><label>{t("Erfahrungen")}<textarea rows={3} value={form.experience} onChange={(e) => setForm({ ...form, experience: e.target.value })} /></label><label>{t("Verfügbarkeit (mit Komma trennen)")}<input value={form.availability} onChange={(e) => setForm({ ...form, availability: e.target.value })} /></label><label>{t("Maximaler Zeitaufwand pro Woche (Stunden)")}<input type="number" min="0" max="40" value={form.preferredHours} onChange={(e) => setForm({ ...form, preferredHours: Number(e.target.value) })} /></label></div></div></> : <div className="form-section"><span className="form-step">02</span><div className="form-section-content"><h2>{t("Anbieterprofil")}</h2><label>{t("Name der Organisation")}<input value={form.providerName} onChange={(e) => setForm({ ...form, providerName: e.target.value })} /></label><label>{t("Beschreibung")}<textarea rows={4} value={form.providerDescription} onChange={(e) => setForm({ ...form, providerDescription: e.target.value })} /></label><label>{t("Website")}<input type="url" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} /></label></div></div>}
+      {profile.role === "volunteer" ? <><div className="form-section"><span className="form-step">02</span><div className="form-section-content"><h2>{t("Interessen & Fähigkeiten")}</h2><TagPicker
+        label={t("Interessen")}
+        helpText={t("Du kannst mehrere Bereiche auswählen und eigene Interessen ergänzen.")}
+        selected={form.interests}
+        options={INTEREST_OPTIONS}
+        onChange={(interests) => setForm((current) => current ? { ...current, interests } : current)}
+      /><TagPicker
+        label={t("Fähigkeiten")}
+        helpText={t("Ergänze auch individuelle Fähigkeiten, die nicht in der Liste stehen.")}
+        selected={form.skills}
+        options={SKILL_OPTIONS}
+        onChange={(skills) => setForm((current) => current ? { ...current, skills } : current)}
+      /><label>{t("Erfahrungen")}<textarea rows={3} value={form.experience} onChange={(e) => setForm({ ...form, experience: e.target.value })} /></label><label>{t("Verfügbarkeit (mit Komma trennen)")}<input value={form.availability} onChange={(e) => setForm({ ...form, availability: e.target.value })} /></label><label>{t("Maximaler Zeitaufwand pro Woche (Stunden)")}<input type="number" min="0" max="40" value={form.preferredHours} onChange={(e) => setForm({ ...form, preferredHours: Number(e.target.value) })} /></label></div></div></> : <div className="form-section"><span className="form-step">02</span><div className="form-section-content"><h2>{t("Anbieterprofil")}</h2><label>{t("Name der Organisation")}<input value={form.providerName} onChange={(e) => setForm({ ...form, providerName: e.target.value })} /></label><label>{t("Beschreibung")}<textarea rows={4} value={form.providerDescription} onChange={(e) => setForm({ ...form, providerDescription: e.target.value })} /></label><label>{t("Website")}<input type="url" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} /></label></div></div>}
       <div className="form-footer"><p>{t("Deine Profildaten sind nicht öffentlich sichtbar.")}</p><button className="btn btn-primary" disabled={busy}>{busy ? "Speichert ..." : "Änderungen speichern"} <Check size={17} /></button></div>
-      <div className="danger-zone"><div><strong>{t("Konto löschen")}</strong><p>Im Demo-Modus werden deine lokalen Profildaten entfernt. Für echte Konten ist eine sichere Löschfunktion erforderlich.</p></div><button className="btn btn-danger-outline" type="button" onClick={remove}>{t("Konto löschen")}</button></div>
+      <div className="danger-zone"><div><strong>{t("Konto löschen")}</strong><p>{mode === "demo" ? "Im Demo-Modus werden deine lokalen Profildaten entfernt." : "Die Löschung verbundener Konten ist derzeit noch nicht verfügbar. Bitte nutze dafür den sicheren Löschprozess des Plattformbetreibers."}</p></div>{mode === "demo" && <button className="btn btn-danger-outline" type="button" onClick={remove}>{t("Konto löschen")}</button>}</div>
     </form>
   </div></div>;
 }
