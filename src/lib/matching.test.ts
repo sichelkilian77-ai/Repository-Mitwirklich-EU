@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rankListings } from "./matching";
+import { normalizeSearchText, rankListings } from "./matching";
 import { demoListings } from "../data/demo";
 import type { UserProfile } from "../types";
 
@@ -28,5 +28,69 @@ describe("rankListings", () => {
   it("returns active listings only", () => {
     const results = rankListings([{ ...demoListings[0], status: "filled" }], profile);
     expect(results).toHaveLength(0);
+  });
+
+  it("does not penalize a one-time event as if it required weekly hours", () => {
+    const oneTime = { ...demoListings[0], id: "one-time", commitment: "Einmalig, ca. 5 Stunden" };
+    const weekly = { ...demoListings[0], id: "weekly", commitment: "5 Stunden pro Woche" };
+    const results = rankListings([oneTime, weekly], { ...profile, interests: [], skills: [], experience: "", preferredHours: 2 });
+    expect(results.find((item) => item.listing.id === "one-time")!.score)
+      .toBeGreaterThan(results.find((item) => item.listing.id === "weekly")!.score);
+  });
+
+  it("uses free-form experience as a matching signal", () => {
+    const repairListing = {
+      ...demoListings[0],
+      id: "repair",
+      title: "Repair-Café unterstützen",
+      category: "Sonstiges" as const,
+      description: "Hilfe bei Reparatur, Werkzeug und Upcycling.",
+      skills: ["Reparatur", "Handwerk"]
+    };
+    const results = rankListings([repairListing, demoListings[0]], {
+      ...profile,
+      interests: [],
+      skills: [],
+      city: "",
+      experience: "Ich habe Erfahrung mit Reparaturen und Handwerk.",
+      preferredHours: 0
+    });
+    expect(results[0].listing.id).toBe("repair");
+  });
+
+  it("normalizes German umlauts and ß for search", () => {
+    expect(normalizeSearchText("Fußball für Jugendliche")).toBe("fussball fur jugendliche");
+    expect(normalizeSearchText("FUSS BALL")).toBe("fuss ball");
+  });
+
+  it("keeps a neutral score when profile dimensions are empty", () => {
+    const results = rankListings(demoListings.slice(0, 2), {
+      ...profile,
+      interests: [],
+      skills: [],
+      experience: "",
+      city: "",
+      preferredHours: 0
+    });
+    expect(results.every((item) => item.score === 0)).toBe(true);
+  });
+
+  it("matches custom interests through related wording", () => {
+    const listing = {
+      ...demoListings[0],
+      id: "environment",
+      title: "Bäume pflanzen und Flächen begrünen",
+      category: "Umwelt & Nachhaltigkeit" as const,
+      skills: ["Naturschutz", "Gartenarbeit"]
+    };
+    const results = rankListings([listing], {
+      ...profile,
+      interests: ["Klimaschutz"],
+      skills: [],
+      experience: "",
+      city: "",
+      preferredHours: 0
+    });
+    expect(results[0].score).toBeGreaterThan(70);
   });
 });
