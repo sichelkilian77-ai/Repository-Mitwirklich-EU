@@ -22,7 +22,7 @@ export function normalizeSearchText(value: string): string {
     .replace(/\s+/g, " ");
 }
 
-const STOP_WORDS = new Set(["und", "oder", "mit", "fur", "fuer", "der", "die", "das", "den", "dem", "ein", "eine", "einer", "am", "im", "in", "an", "auf", "zu", "von", "bei"]);
+const STOP_WORDS = new Set(["und", "oder", "mit", "fur", "fuer", "der", "die", "das", "den", "dem", "ein", "eine", "einer", "am", "im", "in", "an", "auf", "zu", "von", "bei", "ich", "habe", "hatte", "bin", "sind", "war", "waren", "erfahrung", "bereits", "mehrere", "jahre", "seit", "als"]);
 
 const SYNONYM_GROUPS = [
   ["fussball", "soccer"],
@@ -36,7 +36,7 @@ const SYNONYM_GROUPS = [
   ["programmierung", "programmieren", "coding", "softwareentwicklung"],
   ["veranstaltungsplanung", "veranstaltungen", "event planning", "events"],
   ["musik", "chor", "musizieren"],
-  ["handwerk", "reparatur", "reparieren", "repair", "upcycling"]
+  ["handwerk", "reparatur", "reparaturen", "reparieren", "repair", "upcycling"]
 ].map((group) => group.map(normalizeSearchText));
 
 function conceptsFor(value: string): string[] {
@@ -144,29 +144,29 @@ export function rankListings(
 
     if (profile.interests.length) {
       const score = tagSetScore(profile.interests, listingFields, 3);
-      dimensions.push({ weight: MATCH_WEIGHTS.interests, score, label: "Interessen" });
+      dimensions.push({ weight: MATCH_WEIGHTS.interests, score });
       if (score >= 0.34) reasons.push("passt zu deinen Interessen");
     }
 
     if (profile.skills.length) {
       const score = tagSetScore(profile.skills, listingFields, 2);
-      dimensions.push({ weight: MATCH_WEIGHTS.skills, score, label: "Fähigkeiten" });
+      dimensions.push({ weight: MATCH_WEIGHTS.skills, score });
       if (score >= 0.34) reasons.push("passt zu deinen Fähigkeiten");
     }
 
     const experienceTags = [
       ...pastCategories,
-      ...profile.experience.split(/[,;\n.!?]+/).map((part) => part.trim()).filter((part) => part.length >= 3)
+      ...tokensFor(profile.experience)
     ];
     if (experienceTags.length) {
       const score = tagSetScore(experienceTags, listingFields, 2);
-      dimensions.push({ weight: MATCH_WEIGHTS.experience, score, label: "Erfahrung" });
+      dimensions.push({ weight: MATCH_WEIGHTS.experience, score });
       if (score >= 0.34) reasons.push("knüpft an deine bisherigen Erfahrungen an");
     }
 
     if (profile.city.trim()) {
       const score = locationScore(profile.city, listing.city);
-      dimensions.push({ weight: MATCH_WEIGHTS.location, score, label: "Standort" });
+      dimensions.push({ weight: MATCH_WEIGHTS.location, score });
       if (score >= 0.7) reasons.push("in deiner Nähe bzw. deinem Ort");
     }
 
@@ -176,7 +176,7 @@ export function rankListings(
       const score = requiredHours <= preferredHours
         ? 1
         : Math.max(0.2, preferredHours / requiredHours);
-      dimensions.push({ weight: MATCH_WEIGHTS.availability, score, label: "Zeitaufwand" });
+      dimensions.push({ weight: MATCH_WEIGHTS.availability, score });
       if (requiredHours <= preferredHours) reasons.push("passt zu deinem wöchentlichen Zeitrahmen");
     }
 
