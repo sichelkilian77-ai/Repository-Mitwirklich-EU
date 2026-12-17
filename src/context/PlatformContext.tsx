@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { initialDemoState, mergeDemoState } from "../data/demo";
+import { initialDemoState, mergeDemoState, mergeRemoteListings } from "../data/demo";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import type { Application, ApplicationMessage, ApplicationStatus, HoursRequest, Listing, ListingStatus, PlatformState, Report, Review, Role, UserProfile } from "../types";
 
@@ -271,7 +271,7 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
     const remoteListings = (rows ?? []).map((row: any) => listingFromRow({
       ...row, provider_name: row.provider_name || "Anbieter"
     }));
-    setData((current) => ({ ...current, listings: remoteListings }));
+    setData((current) => ({ ...current, listings: mergeRemoteListings(remoteListings) }));
     // Reviews are public, but an older database may not have migration 0005 yet.
     const { data: reviewRows, error: reviewError } = await client.from("reviews").select("*").order("created_at", { ascending: false }).limit(100);
     if (!reviewError && reviewRows) {
@@ -290,7 +290,7 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
     const remoteListings = (listingRows ?? []).map((row: any) => listingFromRow({
       ...row, provider_name: row.provider_name || "Anbieter"
     }));
-    setData((current) => ({ ...current, profile, listings: remoteListings }));
+    setData((current) => ({ ...current, profile, listings: mergeRemoteListings(remoteListings) }));
     localStorage.setItem(USER_KEY, JSON.stringify(profile));
 
     // Do not join private profiles here. The transaction tables already store the
@@ -515,6 +515,7 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
     const user = data.profile;
     const listing = data.listings.find((item) => item.id === listingId);
     if (!user || !listing) throw new Error("Angebot oder Profil nicht gefunden.");
+    if (supabase && listing.demo) throw new Error("Dieses Demo-Angebot dient nur zur Ansicht. Bewerbungen sind nicht möglich.");
     if (user.id === listing.providerId) throw new Error("Auf das eigene Angebot kannst du dich nicht bewerben.");
     if (data.applications.some((app) => app.listingId === listingId && app.applicantId === user.id)) throw new Error("Du hast dich bereits beworben.");
     let app: Application = { id: id(), listingId, applicantId: user.id, applicantName: [user.firstName, user.lastName].join(" "), message, status: "pending", createdAt: new Date().toISOString(), providerId: listing.providerId };

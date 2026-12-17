@@ -219,7 +219,7 @@ function DiscoverPage() {
 
 function DetailPage() {
   const { id } = useParams();
-  const { listings, profile, applications, applyToListing, reportListing, reviews } = usePlatform();
+  const { listings, profile, applications, applyToListing, reportListing, reviews, mode } = usePlatform();
   const listing = listings.find((item) => item.id === id);
   const [message, setMessage] = useState("");
   const [applyOpen, setApplyOpen] = useState(false);
@@ -269,7 +269,7 @@ function DetailPage() {
         <div className="detail-content-section"><h2>{t("Über diese Tätigkeit")}</h2><p className="detail-long-text">{listing.description}</p></div>
         <div className="detail-facts"><div><Clock3 /><span><small>{t("Zeitaufwand")}</small><strong>{listing.commitment}</strong></span></div><div><CalendarDays /><span><small>{t("Zeitraum")}</small><strong>{dateLabel(listing.periodStart)}{listing.periodEnd !== listing.periodStart ? " – " + dateLabel(listing.periodEnd) : ""}</strong></span></div><div><Users /><span><small>{t("Gesucht werden")}</small><strong>{listing.slots} {listing.slots === 1 ? "Person" : "Personen"}</strong></span></div></div>
         <div className="detail-content-section"><h2>{t("Das solltest du mitbringen")}</h2><div className="skill-chips">{listing.skills.map((skill) => <span key={skill}>{skill}</span>)}</div><p>{listing.requirements}</p></div>
-        <div className="report-inline"><span>{t("Ist dir etwas aufgefallen?")}</span><button className="text-link" onClick={() => setReportOpen(true)}>{t("Angebot melden")}</button></div>
+        {!listing.demo && <div className="report-inline"><span>{t("Ist dir etwas aufgefallen?")}</span><button className="text-link" onClick={() => setReportOpen(true)}>{t("Angebot melden")}</button></div>}
         <section className="detail-content-section listing-reviews"><h2>Bewertungen zu diesem Angebot</h2>
           {listingReviews.length > 0 ? <><p className="review-summary"><strong>{averageRating.toFixed(1)} / 5</strong> Sterne · {listingReviews.length} Bewertungen</p>{listingReviews.slice(0, 3).map((review) => <article className="review-card" key={review.id}><div className="review-card-head"><strong>{review.revieweeName}</strong><span className="review-stars">{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</span></div><small>{review.listingTitle} · {review.reviewerName} · {dateLabel(review.createdAt)}</small>{review.comment && <p>{review.comment}</p>}</article>)}</> : <p>Noch keine Bewertungen für dieses Angebot.</p>}
           <Link className="text-link" to="/bewertungen">Zum Bewertungsfeed</Link>
@@ -282,6 +282,7 @@ function DetailPage() {
         <div className="apply-info"><span><MapPin size={16} /> {listing.city}</span><span><Clock3 size={16} /> {listing.commitment}</span></div>
         {existing ? <div className="application-state"><CheckCircle2 /><strong>{t("Du hast dich bereits beworben")}</strong><span>Status: {existing.status === "pending" ? "Ausstehend" : existing.status === "accepted" ? "Angenommen" : existing.status === "rejected" ? "Abgelehnt" : "Abgeschlossen"}</span><Link to="/bewerbungen" className="text-link">{t("Bewerbung ansehen")}</Link></div>
         : profile?.id === listing.providerId ? <div className="application-state"><CheckCircle2 />{t("Das ist dein eigenes Angebot.")}</div>
+        : listing.demo && mode === "supabase" ? <div className="application-state"><strong>{t("Demo-Angebot")}</strong><span>{t("Dieses Beispielangebot ist nur zur Ansicht. Bewerbungen sind nicht möglich.")}</span></div>
         : <button className="btn btn-primary btn-block" onClick={() => profile ? setApplyOpen(true) : navigate("/login")}>{t("Jetzt bewerben")} <ArrowRight size={17} /></button>}
         <p className="apply-disclaimer"><ShieldCheck size={15} /> {t("Deine Kontaktdaten werden nicht öffentlich angezeigt.")}</p>
         <div className="apply-divider" />

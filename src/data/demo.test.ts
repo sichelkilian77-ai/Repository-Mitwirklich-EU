@@ -1,5 +1,40 @@
 import { describe, expect, it } from "vitest";
-import { initialDemoState, mergeDemoState } from "./demo";
+import { demoListings, initialDemoState, mergeDemoState, mergeRemoteListings } from "./demo";
+
+describe("mergeRemoteListings", () => {
+  it("keeps every real cloud listing and adds sample listings without duplicate IDs", () => {
+    const cloudListing = {
+      ...demoListings[0],
+      id: "real-cloud-listing",
+      title: "Von einem echten Nutzer veröffentlicht",
+      providerId: "real-user-id",
+      demo: false
+    };
+    const collision = {
+      ...demoListings[1],
+      id: demoListings[0].id,
+      title: "Cloud-Eintrag hat Vorrang",
+      demo: false
+    };
+
+    const merged = mergeRemoteListings([cloudListing, collision]);
+
+    expect(merged.find((item) => item.id === cloudListing.id)).toEqual(cloudListing);
+    expect(merged.find((item) => item.id === collision.id)).toEqual(collision);
+    expect(merged.filter((item) => item.id === collision.id)).toHaveLength(1);
+    expect(merged.some((item) => item.id === "demo-24" && item.demo)).toBe(true);
+  });
+
+  it("does not mutate the cloud listing array", () => {
+    const cloudListing = { ...demoListings[0], id: "cloud-immutable", demo: false };
+    const input = [cloudListing];
+    const before = [...input];
+
+    mergeRemoteListings(input);
+
+    expect(input).toEqual(before);
+  });
+});
 
 describe("mergeDemoState", () => {
   it("adds missing examples without overwriting existing offers or their status", () => {

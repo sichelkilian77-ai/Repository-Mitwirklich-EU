@@ -90,11 +90,14 @@ function tagSimilarity(tag: string, fields: string[]): number {
 
 function tagSetScore(tags: string[], fields: string[], limit: number): number {
   if (!tags.length) return 0;
-  const scores = tags
-    .map((tag) => tagSimilarity(tag, fields))
-    .sort((a, b) => b - a)
-    .slice(0, limit);
-  return scores.reduce((sum, score) => sum + score, 0) / Math.max(1, Math.min(limit, tags.length));
+  // Evaluate every selected tag. A profile with many interests must not be
+  // penalized merely because the previous implementation inspected only 2–3.
+  const scores = tags.map((tag) => tagSimilarity(tag, fields)).sort((a, b) => b - a);
+  const best = scores[0] ?? 0;
+  const topMatches = scores.slice(0, Math.min(limit, scores.length));
+  const coverage = topMatches.reduce((sum, score) => sum + score, 0) / topMatches.length;
+  // One strong semantic match matters, while several matches improve confidence.
+  return Math.min(1, best * 0.65 + coverage * 0.35);
 }
 
 export function commitmentHoursRange(commitment: string): { min: number; max: number } | null {
@@ -148,13 +151,13 @@ export function rankListings(
     const reasons: string[] = [];
 
     if (profile.interests.length) {
-      const score = tagSetScore(profile.interests, listingFields, 3);
+      const score = tagSetScore(profile.interests, listingFields, 5);
       dimensions.push({ weight: MATCH_WEIGHTS.interests, score });
       if (score >= 0.34) reasons.push("passt zu deinen Interessen");
     }
 
     if (profile.skills.length) {
-      const score = tagSetScore(profile.skills, listingFields, 2);
+      const score = tagSetScore(profile.skills, listingFields, 4);
       dimensions.push({ weight: MATCH_WEIGHTS.skills, score });
       if (score >= 0.34) reasons.push("passt zu deinen Fähigkeiten");
     }
@@ -164,7 +167,7 @@ export function rankListings(
       ...tokensFor(profile.experience)
     ];
     if (experienceTags.length) {
-      const score = tagSetScore(experienceTags, listingFields, 2);
+      const score = tagSetScore(experienceTags, listingFields, 4);
       dimensions.push({ weight: MATCH_WEIGHTS.experience, score });
       if (score >= 0.34) reasons.push("knüpft an deine bisherigen Erfahrungen an");
     }
