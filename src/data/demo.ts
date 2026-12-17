@@ -329,6 +329,96 @@ export const demoListings: Listing[] = [
     views: 91
   }
 
+  ,
+  {
+    id: "demo-17", title: "Deutsch-Konversation für neu Zugewanderte",
+    description: "Begleite Erwachsene beim Üben der deutschen Sprache im Alltag. Ihr sprecht in kleinen Gruppen über Alltagsthemen, Formulare und Orientierung vor Ort. Materialien und eine kurze Einführung werden gestellt.",
+    category: "Soziales", city: "Stuttgart",
+    image: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&q=85",
+    commitment: "2 Stunden pro Woche", periodStart: day(10), periodEnd: day(150),
+    skills: ["Sprachförderung", "Kommunikation", "Interkulturelle Kompetenz"],
+    requirements: "Geduld und respektvolle Kommunikation. Keine pädagogische Ausbildung erforderlich. Beispielangebot für die Demo; keine reale Ausschreibung.",
+    slots: 4, providerId: "demo-provider-17", providerName: "Demo-Projekt Sprachbrücke Stuttgart",
+    createdAt: day(-1), status: "active", demo: true, views: 42
+  },
+  {
+    id: "demo-18", title: "Repair-Café: Dinge gemeinsam reparieren",
+    description: "Hilf Besucherinnen und Besuchern dabei, kleine Alltagsgegenstände zu prüfen und einfache Reparaturen zu organisieren. Du kannst auch beim Empfang oder bei der Dokumentation unterstützen.",
+    category: "Umwelt & Nachhaltigkeit", city: "Esslingen",
+    image: "https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=1200&q=85",
+    commitment: "Einmalig, ca. 3 Stunden", periodStart: day(18), periodEnd: day(18),
+    skills: ["Handwerk", "Reparatur", "Nachhaltigkeit", "Kommunikation"],
+    requirements: "Interesse an Reparatur und Wiederverwendung. Fachkenntnisse sind für Empfang und Organisation nicht nötig. Beispielangebot für die Demo; keine reale Ausschreibung.",
+    slots: 6, providerId: "demo-provider-18", providerName: "Demo-Projekt Repair-Café Esslingen",
+    createdAt: day(-2), status: "active", demo: true, views: 37
+  },
+  {
+    id: "demo-19", title: "Digitale Hilfe für Seniorinnen und Senioren",
+    description: "Erkläre grundlegende Funktionen von Smartphone, Tablet und Videotelefonie. Du gehst auf Fragen ein und hilfst Schritt für Schritt, ohne private Passwörter oder Bankdaten einzusehen.",
+    category: "Nachbarschaftshilfe", city: "Fellbach",
+    image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=85",
+    commitment: "1–2 Stunden pro Woche", periodStart: day(8), periodEnd: day(120),
+    skills: ["Digitale Unterstützung", "Geduld", "Erklären & Vermitteln"],
+    requirements: "Sicherer Umgang mit Smartphone und Tablet sowie ein verantwortungsvoller Umgang mit persönlichen Daten. Beispielangebot für die Demo; keine reale Ausschreibung.",
+    slots: 3, providerId: "demo-provider-19", providerName: "Demo-Projekt Digital dabei Fellbach",
+    createdAt: day(-2), status: "active", demo: true, views: 51
+  },
+  {
+    id: "demo-20", title: "Kulturveranstaltung barrierefrei mitgestalten",
+    description: "Unterstütze ein kleines Kulturteam beim Empfang, bei der Orientierung im Gebäude und bei der Vorbereitung barrierearmer Informationen für Gäste.",
+    category: "Kultur & Veranstaltungen", city: "Ostfildern",
+    image: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=85",
+    commitment: "Einmalig, 4 Stunden", periodStart: day(28), periodEnd: day(28),
+    skills: ["Inklusion", "Veranstaltungsplanung", "Kommunikation", "Organisation"],
+    requirements: "Offenheit für unterschiedliche Bedürfnisse und freundlicher Umgang. Aufgaben werden vor Ort erklärt. Beispielangebot für die Demo; keine reale Ausschreibung.",
+    slots: 5, providerId: "demo-provider-20", providerName: "Demo-Projekt Kultur für alle Ostfildern",
+    createdAt: day(-3), status: "active", demo: true, views: 29
+  },
+  {
+    id: "demo-21", title: "Vorlesestunde in der Stadtteilbibliothek",
+    description: "Lies Kindern kurze Geschichten vor und unterstütze das Team bei der Vorbereitung einer gemütlichen Vorleserunde. Bücher und Ablauf werden gemeinsam ausgewählt.",
+    category: "Bildung & Nachhilfe", city: "Stuttgart",
+    image: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1200&q=85",
+    commitment: "1 Stunde pro Woche", periodStart: day(12), periodEnd: day(100),
+    skills: ["Leseförderung", "Vorlesen", "Kinder- und Jugendarbeit"],
+    requirements: "Freude am Lesen und Zuverlässigkeit. Der Träger klärt die erforderlichen Schutzmaßnahmen. Beispielangebot für die Demo; keine reale Ausschreibung.",
+    slots: 4, providerId: "demo-provider-21", providerName: "Demo-Projekt Bücherfreunde Stuttgart",
+    createdAt: day(-1), status: "active", demo: true, views: 46
+  },
+  {
+    id: "demo-22", title: "Begleitung bei inklusivem Freizeitangebot",
+    description: "Unterstütze ein Team bei einem offenen Spielenachmittag. Du hilfst bei der Vorbereitung, erklärst Spiele und begleitest Teilnehmende nach ihren individuellen Bedürfnissen.",
+    category: "Soziales", city: "Ludwigsburg",
+    image: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=85",
+    commitment: "2 Stunden pro Woche", periodStart: day(14), periodEnd: day(130),
+    skills: ["Inklusion", "Empathie", "Teamarbeit", "Betreuung"],
+    requirements: "Respektvoller Umgang und Teilnahme an einer Einführung. Beispielangebot für die Demo; keine reale Ausschreibung.",
+    slots: 4, providerId: "demo-provider-22", providerName: "Demo-Projekt Gemeinsam aktiv Ludwigsburg",
+    createdAt: day(-3), status: "active", demo: true, views: 32
+  },
+  {
+    id: "demo-23", title: "Social Media für einen Naturschutzverein",
+    description: "Hilf bei kurzen Beiträgen über Aktionen, Pflegeeinsätze und Artenvielfalt. Du kannst Texte schreiben, Fotos auswählen oder Ideen für Beiträge sammeln.",
+    category: "Umwelt & Nachhaltigkeit", city: "Stuttgart",
+    image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=85",
+    commitment: "2 Stunden pro Woche, flexibel", periodStart: day(7), periodEnd: day(150),
+    skills: ["Social Media", "Schreiben & Redaktion", "Naturschutz", "Fotografie"],
+    requirements: "Interesse an Natur und verständlicher Kommunikation. Beispielangebot für die Demo; keine reale Ausschreibung.",
+    slots: 2, providerId: "demo-provider-23", providerName: "Demo-Projekt Naturstimme Stuttgart",
+    createdAt: day(-2), status: "active", demo: true, views: 25
+  },
+  {
+    id: "demo-24", title: "Helfende Hände bei der Lebensmittelausgabe",
+    description: "Bereite Ausgabekisten vor, begrüße Gäste und unterstütze das Team bei der geordneten Ausgabe geretteter Lebensmittel.",
+    category: "Soziales", city: "Esslingen",
+    image: "https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=1200&q=85",
+    commitment: "Einmalig, 3 Stunden", periodStart: day(22), periodEnd: day(22),
+    skills: ["Lebensmittelrettung", "Logistik", "Teamarbeit", "Kommunikation"],
+    requirements: "Zuverlässigkeit und Beachtung der Hygienehinweise. Beispielangebot für die Demo; keine reale Ausschreibung.",
+    slots: 6, providerId: "demo-provider-24", providerName: "Demo-Projekt Gemeinsam teilen Esslingen",
+    createdAt: day(-1), status: "active", demo: true, views: 34
+  }
+
 ];
 
 export const initialDemoState = (): PlatformState => ({
