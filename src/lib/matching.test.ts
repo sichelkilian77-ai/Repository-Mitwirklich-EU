@@ -58,6 +58,23 @@ describe("rankListings", () => {
     expect(results[0].listing.id).toBe("repair");
   });
 
+  it("does not dilute strong matches when a profile contains many interests", () => {
+    const listing = {
+      ...demoListings[0],
+      id: "many-interests",
+      title: "Jugendfußball und Sporttraining",
+      description: "Unterstütze Kinder beim Fußballtraining im Verein.",
+      skills: ["Fußball", "Sporttraining", "Kinder und Jugendliche"]
+    };
+    const results = rankListings([listing], {
+      ...profile,
+      interests: ["Fußball", "Sport", "Kinder", "Musik", "Theater", "Fotografie", "Programmieren", "Gartenarbeit"],
+      skills: []
+    });
+    expect(results[0].score).toBeGreaterThan(55);
+    expect(results[0].reasons).toContain("passt zu deinen Interessen");
+  });
+
   it("normalizes German umlauts and ß for search", () => {
     expect(normalizeSearchText("Fußball für Jugendliche")).toBe("fussball fur jugendliche");
     expect(normalizeSearchText("FUSS BALL")).toBe("fuss ball");
