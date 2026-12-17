@@ -453,6 +453,19 @@ export const initialDemoState = (): PlatformState => ({
 });
 
 /**
+ * Keep static example listings visible when the app is connected to Supabase.
+ * Real database listings are always retained and take precedence on ID collisions.
+ * These examples remain clearly marked as demo entries; they are not written to Supabase.
+ */
+export function mergeRemoteListings(remoteListings: Listing[]): Listing[] {
+  const remoteIds = new Set(remoteListings.map((listing) => listing.id));
+  const missingExamples = demoListings.filter((listing) => !remoteIds.has(listing.id));
+  return [...remoteListings, ...missingExamples].sort((a, b) =>
+    b.createdAt.localeCompare(a.createdAt)
+  );
+}
+
+/**
  * Merge additional sample offers into an existing local demo state.
  * Existing records (including removed sample IDs and user-created offers) always win.
  */

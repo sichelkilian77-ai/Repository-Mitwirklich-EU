@@ -25,6 +25,7 @@ Die Anwendung enthält einen nutzbaren lokalen Demo-Modus und eine vorbereitete 
 - Sprachumschaltung (Deutsch, Englisch, Französisch, Italienisch, Spanisch) und Profilbilder.
 - Privater Bewerbungschat, gegenseitige Bewertungen nach abgeschlossenen Einsätzen und Admin-Moderation.
 - Öffentliche Cloud-Angebote ohne Anmeldung sowie automatische Aktualisierung geöffneter Browser.
+- Die statischen Beispielangebote bleiben auch im Supabase-Modus als klar markierte Demo-Angebote sichtbar. Sie werden nicht in die Datenbank geschrieben und erlauben keine echten Bewerbungen.
 
 ## Technologien
 

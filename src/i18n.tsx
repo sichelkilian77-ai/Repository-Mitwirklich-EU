@@ -329,6 +329,7 @@ const entries: Record<string, [string, string, string, string]> = {
   ],
   "Filter zurücksetzen": ["Clear filters", "Effacer les filtres", "Azzera filtri", "Borrar filtros"],
   "Demo-Angebot": ["Demo listing", "Mission de démonstration", "Annuncio demo", "Oferta de demostración"],
+  "Dieses Beispielangebot ist nur zur Ansicht. Bewerbungen sind nicht möglich.": ["This is a demo listing for display only. Applications are disabled.", "Cette annonce est un exemple destiné à l’affichage. Les candidatures ne sont pas possibles.", "Questo è un annuncio dimostrativo solo da consultare. Non è possibile candidarsi.", "Esta oferta es solo un ejemplo para mostrar. No se admiten solicitudes."],
   "Ist dir etwas aufgefallen?": ["Notice something?", "Tu as remarqué quelque chose ?", "Hai notato qualcosa?", "¿Has observado algo?"],
   "Anbieter": ["Publisher", "Organisateur", "Organizzatore", "Organización"],
   "Du hast dich bereits beworben": ["You have already applied", "Tu as déjà postulé", "Ti sei già candidato", "Ya has presentado tu solicitud"],
